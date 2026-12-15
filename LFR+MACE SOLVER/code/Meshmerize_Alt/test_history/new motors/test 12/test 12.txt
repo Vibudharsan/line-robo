@@ -1,0 +1,31 @@
+[PC] ALT display | 1 = black tape, 0 = white tile
+[PC] Connecting over BLE GATT (0xFFE0) to BLE: HC-05 (37D88A469DA6)...
+[PC] BLE GATT handle ready (RX=0xFFE1, TX=0xFFE1); enabling notifications...
+[PC] BLE GATT connected & RX notifications active (RX=0xFFE1, TX=0xFFE1)
+J cm=51 exits=10 move=3
+P ms=527
+J cm=13 exits=11 move=3
+P ms=307
+J cm=29 exits=8 move=3
+P ms=293
+J cm=19 exits=0 move=2
+P ms=674
+J cm=24 exits=10 move=3
+P ms=248
+J cm=22 exits=10 move=3
+[TX 0xFFE1] t
+P ms=333
+J cm=52 exits=9 move=3
+P ms=480
+J cm=10 exits=10 move=3
+P ms=327
+J cm=59 exits=10 move=3
+P ms=465
+J cm=12 exits=10 move=3
+P ms=246
+J cm=53 exits=9 move=3
+P ms=439
+J cm=10 exits=10 move=1
+P ms=258
+Line lost off side follow ms=855 mask=0
+[PC] TrackAngles 0 000

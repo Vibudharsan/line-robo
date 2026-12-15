@@ -1,0 +1,92 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Test firmware and course planner",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/board.ps1",
+        "-Action",
+        "Test"
+      ],
+      "group": "test",
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "Install Arduino tools on C",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/board.ps1",
+        "-Action",
+        "Setup"
+      ],
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "Build Nano firmware",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/board.ps1",
+        "-Action",
+        "Build",
+        "-Cpu",
+        "${input:cpu}"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "Upload to Nano",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/board.ps1",
+        "-Action",
+        "Upload",
+        "-Cpu",
+        "${input:cpu}",
+        "-Port",
+        "${input:port}"
+      ],
+      "problemMatcher": "$gcc"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "cpu",
+      "type": "pickString",
+      "description": "Nano bootloader",
+      "options": [
+        "atmega328",
+        "atmega328old"
+      ]
+    },
+    {
+      "id": "port",
+      "type": "promptString",
+      "description": "Nano COM port from Device Manager"
+    }
+  ]
+}

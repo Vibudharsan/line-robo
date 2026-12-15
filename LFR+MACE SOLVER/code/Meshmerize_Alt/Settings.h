@@ -1,0 +1,251 @@
+#pragma once
+#include <stdint.h>
+
+// Logical channel 0 is on the robot's left, looking forward.
+constexpr bool reverseArray = true;
+// Factory defaults match motor_check: A left, B right. The stationary 'm'
+// wheel check can override both directions and the A/B assignment in EEPROM.
+constexpr int leftSign = 1, rightSign = 1;
+
+// ALT track has a 40 cm solid white square. Keep Test 4 speeds independent
+// of the goal depth. Set true only for the shallow 9 cm practice goal.
+constexpr bool shortPracticeBox = false;
+
+// 1000 selects the replacement 6 V pair sold as 600-1000 RPM. Set 300
+// for the original pair. Neither setting measures the actual motor RPM.
+constexpr uint16_t motorRPM = 1000;
+static_assert(motorRPM == 300 || motorRPM == 1000, "Choose a matched 300 or 1000 RPM pair");
+// Physical PWM throughout. Test 1 had no tape left at pivot entry with the
+// old 841 ms approach. Keep the loaded launch and give PD full steering range.
+constexpr bool replacement = motorRPM == 1000;
+// Use the original 300 RPM final-run duty values with replacement-specific timing.
+// These are duty requests, not RPM targets. A stalled wheel needs inspection.
+constexpr int benchPWM = replacement ? 185 : 120;
+constexpr int forwardStartPWM = replacement ? 245 : 120;
+constexpr int launchPWM = replacement ? 170 : 120;
+// 6 V trial profile. Short starting pulses are separate from the PD limit.
+// No current or wheel-speed feedback. Verify the starts on the floor.
+constexpr int startPWM = replacement ? 235 : launchPWM;
+constexpr unsigned startPulseMs = 85, exitPulseMs = 50, trialExitPulseMs = 35;
+// Final Test 2. Use one rolling speed for mapping, even during steering.
+// First stop the drive on confirmed edge detection. Resume at crawl
+// duty to bring the axle under the junction, then brake again to read it.
+constexpr unsigned edgeBrakeMs = 28;
+constexpr int trialExitPWM = 190;
+// Dec 15 slow dry run: ~15-20% less effective drive (PWM minus the 75
+// deadband) than final tests 1-3 (145/145/155). Pivots keep full torque.
+constexpr int trialFollowPWM = 135, reducedTrialPWM = 135, mappingPWM = 140;
+constexpr int trialWheelTarget = 135; // creep on incoming tips
+constexpr int learnPWM = replacement ? trialFollowPWM : 135, learnStraightPWM = replacement ? trialFollowPWM : 150;
+// Without valid leg distances, keep replay at base duty.
+constexpr int replayPWM = replacement ? 200 : 185, replayStraightPWM = replacement ? replayPWM : 245;
+constexpr int probePWM = replacement ? mappingPWM : 130, pivotPWM = replacement ? 195 : 170;
+constexpr int parkPWM = replacement ? mappingPWM : 160, maxPWM = 255;
+static_assert(benchPWM <= maxPWM && forwardStartPWM <= maxPWM && maxPWM <= 255, "Invalid drive range");
+
+// Full replay speed requires a mapped route. D3 keeps baseline speed.
+constexpr bool useSpeedProfile = true;
+constexpr int trialCruisePWM = replacement ? trialFollowPWM : 195;
+constexpr int replayCruisePWM = replacement ? 255 : 250;  // MAIN: full duty on mapped straights
+constexpr unsigned cruiseDelayMs = 220, cruiseRampMs = 180;
+// Trial probes use trialFollowPWM on side exits and mappingPWM on a full bar.
+constexpr int turnApproachPWM = replacement ? probePWM : 200;
+constexpr int turnBoostPWM = replacement ? pivotPWM : 220;
+constexpr unsigned turnBoostMs = 300;
+constexpr int centeredApproachPWM = replacement ? 155 : 205;
+constexpr uint8_t approachBrakeMm = 15;
+
+constexpr unsigned tickMs = 2, settleMs = replacement ? 8 : 12, straightRampMs = replacement ? 155 : 110;
+constexpr bool fastAdcPrescaler = true;                 // 500 kHz ADC clock on AVR (~26 us/read)
+constexpr bool useShortBrake = true;                    // TB6612 active brake (IN1=IN2=HIGH) on zero drive
+constexpr int minContrast = 25;                         // minimum white/black ADC span per sensor
+constexpr uint8_t lineOn = 145, lineOff = 120;          // black floor = 0, white line = 255
+constexpr int proportionalPWM = replacement ? 82 : 95, derivativePWMms = replacement ? 2400 : 560;          // dry run
+constexpr int replayProportionalPWM = replacement ? 90 : 95, replayDerivativePWMms = replacement ? 2650 : 560; // replay: tune separately
+constexpr uint8_t valueFloor = 20;                      // ignore faint reflections in the line position
+constexpr uint8_t straightMissTicks = 3;                // a spike and its rebound both read unsteady
+constexpr int minFollowPWM = replacement ? 105 : 80;    // keep both wheels moving under PD steering
+// Stall zone (Dec 15). A loaded 1000 RPM N20 does not turn below ~120 PWM:
+// it draws current and whines ("screams") instead. Any wheel command between
+// 0 and motorRunPWM is sent as motorRunPWM (from 3/4 of it) or as a short
+// brake (below that). Requests at or above motorRunPWM are unchanged.
+// Measure on the floor: lowest PWM that keeps a rolling wheel turning.
+constexpr int motorRunPWM = replacement ? 120 : 0;
+// Line following may pull the inside wheel down to this (it then brakes),
+// so a slow dry run still has full steering authority.
+constexpr int steerFloorPWM = replacement ? 60 : minFollowPWM;
+// Motor rail. 6000 = buck at 6.0 V on VM (current wiring, no scaling).
+// If VM is moved straight to the 2S pack, set 7400: every duty is scaled
+// by 6000/motorSupplyMv so the motors still see ~6 V average, but get the
+// battery's peak current instead of a sagging buck.
+constexpr uint16_t motorSupplyMv = 6000;
+constexpr uint16_t supplyScale = uint16_t(256UL*6000/motorSupplyMv);
+static_assert(motorSupplyMv >= 6000 && motorSupplyMv <= 8400, "VM 6.0-8.4 V only");
+static_assert(steerFloorPWM > 0 && steerFloorPWM <= minFollowPWM && motorRunPWM <= trialWheelTarget,
+              "Check stall-zone settings");
+static_assert(minFollowPWM <= trialWheelTarget && trialWheelTarget <= reducedTrialPWM &&
+              reducedTrialPWM <= trialFollowPWM, "Check loaded trial duties");
+static_assert(minFollowPWM > 0 && minFollowPWM <= learnPWM && minFollowPWM <= replayPWM && launchPWM <= maxPWM,
+              "The inside wheel needs a positive forward duty");
+
+// Initial floor estimate only. At 155 PWM assume ~30 cm/s, then refine
+// the axle arrival on each clean 30 mm crossing. No wheel encoders.
+constexpr uint16_t dutyMsPerCm = replacement ? 2700 : 13500;
+constexpr uint8_t motorDeadbandPWM = replacement ? 75 : 0;
+constexpr uint8_t sensorLeadMm = 66, lineWidthMm = 30;
+constexpr uint16_t probeDuty = probePWM-motorDeadbandPWM;
+constexpr unsigned probeMs = (uint32_t(sensorLeadMm+lineWidthMm/2)*dutyMsPerCm+5*probeDuty)/(10*probeDuty);
+constexpr uint16_t approachDuty = turnApproachPWM-motorDeadbandPWM;
+constexpr unsigned approachMs = (uint32_t(sensorLeadMm+lineWidthMm/2)*dutyMsPerCm+5*approachDuty)/(10*approachDuty);
+constexpr uint32_t approachBrakeDuty = uint32_t(approachBrakeMm)*dutyMsPerCm/10;
+// Keep rolling as the bar sweeps slightly left, right and back to centre.
+// The three steering pulses have equal net heading and constant mean duty.
+constexpr unsigned stripMs = (uint32_t(lineWidthMm)*dutyMsPerCm/10 + probeDuty/2)/probeDuty;
+// A new arm contradicting a known through junction needs a continuous
+// full-width crossing, not just a few frames as the returning stripe drifts.
+constexpr unsigned returnCrossMs = stripMs*2/3;
+// A known through T can take several strip times under load. Bound
+// both the whole crossing and the roll after the bar starts to clear.
+constexpr unsigned slowBarMs = stripMs*3/2;
+constexpr unsigned returnRollMs = probeMs+stripMs;
+constexpr unsigned returnLimitMs = 3*probeMs;
+constexpr unsigned verifyAfterMs=replacement ? stripMs : 135, sweepMs=replacement ? 20 : 45;
+// One short attempt to clear both edges of a lingering partial bar.
+constexpr unsigned clearBarMs = 180;
+constexpr int sweepPWM=replacement ? 15 : 25;
+static_assert(trialFollowPWM+sweepPWM<=maxPWM && probePWM-sweepPWM>=minFollowPWM && probePWM+sweepPWM<=maxPWM, "Forward sweep only");
+// Bring the axle closer to the tip so the array has room to see the
+// return line before it reaches the junction on a short spur.
+constexpr uint8_t deadEndCm = 4;
+constexpr unsigned lineRecoveryMs = replacement ? 55 : 95;                 // steer toward the last sighting first,
+constexpr unsigned lineSearchMs = replacement ? 450 : 1150;                 // then pivot that way before giving up
+constexpr unsigned quarterMinMs = replacement ? 150 : 435, backMinMs = replacement ? 350 : 895, turnTimeoutMs = 4500;
+constexpr unsigned quarterMaxMs = replacement ? 460 : 1050, backMaxMs = replacement ? 960 : 2100;
+// Loaded 90-deg and 180-deg pivots need ample torque and time headroom on the track.
+constexpr unsigned blankSweepMs = 620, quarterAssistMs = 300;
+constexpr unsigned quarterGraceMs = replacement ? 180 : 0;
+// Test 2 stopped at 556 ms with 128 -> 224 arriving on the correct
+// flank. Only a visible incoming stripe may extend the trial window.
+constexpr unsigned trialQuarterGraceMs = 260, trialPivotPulseMs = 70;
+// Test 4: extra time only for a close centre tip or a single-exit
+// dead end. The final allowance still requires a near-centre tip.
+constexpr unsigned centreGraceMs = replacement ? 80 : 0;
+constexpr unsigned deadEndTurnMaxMs = replacement ? 1200 : backMaxMs;
+// Start one wheel against the braked wheel before counter-rotation,
+// then ease off before the expected return stripe. Restore normal torque
+// for a slow or heavily loaded pivot, keeping the same hard timeout.
+constexpr unsigned staggerMs = 40, deadEndKickMs = 165, backEaseMs = 390;
+constexpr unsigned backRestoreMs = 780;
+constexpr int backEasePWM = 160;
+constexpr unsigned cornerRecoveryMs = 200;
+static_assert(!replacement || (blankSweepMs>=quarterMaxMs &&
+              blankSweepMs<=quarterMaxMs+quarterGraceMs &&
+              quarterMaxMs+trialQuarterGraceMs+centreGraceMs<backMaxMs),
+              "Bound the blind sweep before the final centre grace");
+constexpr int deadEndKickPWM = 220, staggerPWM = 230;
+static_assert(!replacement || (deadEndKickMs < backMinMs && backMinMs < backEaseMs &&
+              backEaseMs < backRestoreMs && backRestoreMs < backMaxMs && backEasePWM < pivotPWM && deadEndKickPWM <= maxPWM &&
+              staggerPWM <= maxPWM), "Check dead-end turn limits");
+// Allow enough time for loaded wheels to swing an outer tip back to centre.
+constexpr unsigned probeRecenterMs = 145, probeCentreGraceMs = 85;
+static_assert(probeRecenterMs + probeCentreGraceMs < backMinMs, "Bound junction correction");
+// Arrest residual spin before accelerating off a newly acquired stripe.
+// The blank interval starts only once the wheels are driven forward again.
+constexpr unsigned pivotBrakeMs = 95; // replay, before and after the spin
+// At rest, keep sampling and honour the stop button. Neither pause counts
+// as rotation or forward motion. Dead ends have only one outgoing line.
+// A normal trial junction spends the first 100 ms of the 205 ms brake
+// sampling the exit at rest. At a dead end the entire brake precedes spin.
+constexpr unsigned junctionPauseMs = 100, trialBeforeMs = 205, trialAfterMs = 95;
+static_assert(junctionPauseMs < trialBeforeMs, "Leave a brake interval before rotation");
+constexpr unsigned trialDeadEndMaxMs = replacement ? 1400 : deadEndTurnMaxMs;
+static_assert(trialDeadEndMaxMs >= deadEndTurnMaxMs && trialDeadEndMaxMs < turnTimeoutMs,
+              "Keep the trial U-turn bounded");
+// Allow for residual roll after the command to brake. The longer trial
+// pause absorbs that roll before applying reverse torque.
+constexpr unsigned approachLeadMs = replacement ? 105 : 0, replayLeadMs = 95;
+static_assert(trialExitPulseMs <= exitPulseMs && exitPulseMs <= startPulseMs && replayLeadMs < probeMs*2UL/3,
+              "Allow for a short crossing and a steered exit");
+static_assert(!replacement || (startPWM <= maxPWM && startPWM >= launchPWM && startPWM >= pivotPWM &&
+              staggerMs + startPulseMs < deadEndKickMs && 18 + startPulseMs < quarterMinMs),
+              "Breakaway must finish before lock");
+constexpr unsigned postTurnBlankMs = replacement ? 85 : 110;
+constexpr unsigned trialExitBlankMs = 115, exitClearMs = 250, exitDriftMs = 360;
+
+// Replay arc-turn and look-ahead profiling (preserves momentum around 90 deg corners).
+constexpr bool useArcTurns = false; // Enable only after verifying the loaded wheel speeds.
+// Side sensors see the branch edge with the axle ~81 mm before the junction centre.
+// The 235/-15 arc has a ~49 mm axle radius, so start it ~32 mm later; the axle then
+// leaves the arc ~5 cm along the new corridor. Measured by distance, not time, so
+// T, + and one-sided junctions behave alike.
+constexpr uint8_t arcStartMm = 32, arcExitCm = 5;
+constexpr unsigned arcMinMs = 225;
+constexpr int arcApproachPWM = 145, arcOuterPWM = 235, arcInnerPWM = -15;
+// A straight replay pass is confirmed with the axle ~5 cm before the junction centre.
+constexpr uint8_t straightPassLagCm = 5;
+constexpr bool useLookAhead = true;
+constexpr uint8_t lookAheadBrakingCm = replacement ? 22 : 14;              // slow toward replayPWM before planned turns
+constexpr uint8_t approachLimitCm = replacement ? 16 : 10;
+static_assert(trialCruisePWM >= learnStraightPWM && trialCruisePWM <= maxPWM &&
+              replayCruisePWM >= replayStraightPWM && replayCruisePWM <= maxPWM &&
+              cruiseDelayMs >= straightRampMs && cruiseRampMs > 0, "Check cruise settings");
+static_assert(turnApproachPWM >= probePWM && turnApproachPWM+sweepPWM <= maxPWM &&
+              turnBoostPWM <= maxPWM && (replacement || turnBoostMs + 100 < quarterMinMs) &&
+              centeredApproachPWM >= (replacement ? probePWM : replayPWM) && centeredApproachPWM <= replayCruisePWM &&
+              approachLimitCm < lookAheadBrakingCm, "Check turn settings");
+
+// The axle is behind the optical bar when the first side exit is seen.
+// Accumulate effective forward PWM * milliseconds between axle positions.
+// motorDeadbandPWM approximates the moving speed intercept, not the start duty.
+constexpr unsigned deadEndMs = (uint32_t(deadEndCm)*dutyMsPerCm + probeDuty - 1)/probeDuty;
+constexpr unsigned startLossMs = replacement ? 75 : 175; // do not extend the launch guard when tuning dead ends
+// 9 cm practice goal fits the axle and sensors only. Set false for a 40 cm
+// square where the entire deck must enter. Both start with a width check.
+constexpr uint8_t finishTravelCm = shortPracticeBox ? 8 : 20;
+// The first part of the approach runs at probePWM. Only count time actually
+// driving at parkPWM after confirmation, including when a route save intervenes.
+static_assert(probePWM > motorDeadbandPWM && parkPWM > motorDeadbandPWM, "Check drive calibration");
+constexpr uint32_t finishDuty = uint32_t(finishTravelCm)*dutyMsPerCm;
+constexpr uint8_t boxVerifyCm = shortPracticeBox ? 5 : 10;
+constexpr uint32_t confirmDuty = uint32_t(boxVerifyCm)*dutyMsPerCm;
+constexpr uint16_t finishMs = (confirmDuty+probePWM-motorDeadbandPWM-1)/(probePWM-motorDeadbandPWM); // nominal probe time
+constexpr uint16_t parkDuty = parkPWM-motorDeadbandPWM;
+constexpr uint32_t parkMs = finishDuty > confirmDuty ? (finishDuty-confirmDuty+parkDuty-1)/parkDuty : 0;
+constexpr uint32_t finishTravelMs = finishMs+parkMs;
+constexpr uint8_t nearJunctionCm = 4;                   // base loop-closure tolerance
+// Dead-reckoning error assumed per cm travelled. Loop closure tolerates this much
+// error over the loop being closed (mapped distance back + new corridor), up to maxMatchCm.
+constexpr uint8_t odometryDriftPct = 10, maxMatchCm = 20;
+constexpr uint8_t unseenEntryPenaltyCm = 3;             // per exit that differs between two visits
+
+// Button gestures (stationary bot). Hold >= recalHoldMs: recalibrate, keep the route.
+// Hold >= wipeHoldMs: recalibrate and forget the route (new maze).
+// A trial tap always means START unless 'c' explicitly armed a checkpoint.
+constexpr uint16_t recalHoldMs = 3000, wipeHoldMs = 5000;
+constexpr uint8_t movingButtonMs = 45, cornerWindowMs = 120;
+constexpr uint16_t faultBlinkMs = 2000;                 // fault flicker, then show what the next tap does
+constexpr uint16_t startDelayMs = 200;                  // hand clear of the bot before it moves
+constexpr uint8_t startLineSamples = 4;                 // consecutive centred frames before motor enable
+constexpr uint16_t launchStraightMs = replacement ? 65 : 40;               // start both motors equally while centred
+constexpr uint16_t startGuardMs = 250;                  // stop on early line loss instead of pivoting
+static_assert(launchStraightMs <= postTurnBlankMs, "Keep junction sensing available after launch");
+
+// Jumpers to GND, read at every start, so behaviour can change without reflashing
+// (code changes after deposit are not allowed). Open = normal.
+constexpr uint8_t safeJumperPin = 3;                    // SAFE: no arc turns, slower replay
+constexpr int safeReplayPWM = replacement ? mappingPWM : 150, safeReplayStraightPWM = replacement ? 165 : 190;
+static_assert(minFollowPWM <= safeReplayPWM, "Check SAFE steering duty");
+constexpr uint8_t modeButton=11; // Optional normally open momentary button to GND, never starts motion.
+constexpr bool practiceExploreAfterFinish=false; // Bench builds only. Keep false for competition.
+// Explore-after-finish: when the box is first reached, the route is saved, then the bot
+// backs out and explores only exits that could still shorten it, heading back to the
+// box once nothing useful is left or dryBudgetMs would be exceeded. Ask the organisers
+// whether leaving the box is allowed before using it.
+constexpr uint32_t dryBudgetMs = 150000UL;
+constexpr uint8_t learnCsPerCm = replacement ? 4 : 3, replayCsPerCm = 2;  // centiseconds/cm for explore & replay planning
+// Test 12 geometry for the host motion model. Sensor feedback ends turns.
+constexpr uint16_t wheelOuterMm = 125, wheelInnerMm = 95;
+constexpr uint16_t pivotTrackTenthsMm = 5 * (wheelOuterMm + wheelInnerMm); // 110.0 mm
+constexpr uint8_t quarterTurnCs = 22, aboutTurnCs = 42; // added pivot/acquisition cost
+constexpr bool preferShortestDistance = true;           // official shortest-path points
+constexpr uint32_t dryPracticeTargetMs = 120000UL;      // timing report, no cutoff

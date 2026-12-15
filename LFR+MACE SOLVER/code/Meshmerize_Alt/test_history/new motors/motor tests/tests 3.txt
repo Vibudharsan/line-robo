@@ -1,0 +1,22 @@
+[PC] ALT display | 1 = black tape, 0 = white tile
+[PC] Connecting over BLE GATT (0xFFE0) to BLE: HC-05 (37D88A469DA6)...
+[PC] BLE GATT handle ready (RX=0xFFE1, TX=0xFFE1); enabling notifications...
+[PC] BLE GATT connected & RX notifications active (RX=0xFFE1, TX=0xFFE1)
+[TX 0xFFE1] ?
+ALT black tape / white tile [ALT-1000]
+TRIAL: learn from START
+Last recorded fault: Turn timeout
+[TX 0xFFE1] j
+Clear floor. 10s: f forward or u left, 250ms. x/D2 cancel.
+[TX 0xFFE1] u
+Floor test stopped.
+[TX 0xFFE1] j
+Clear floor. 10s: f forward or u left, 250ms. x/D2 cancel.
+[TX 0xFFE1] f
+Floor test stopped.
+[TX 0xFFE1] f
+Lift wheels. m before a/b/f.
+[TX 0xFFE1] j
+Clear floor. 10s: f forward or u left, 250ms. x/D2 cancel.
+[TX 0xFFE1] u
+Floor test stopped.

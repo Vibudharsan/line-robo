@@ -1,0 +1,11 @@
+[PC] ALT display | 1 = black tape, 0 = white tile
+[PC] Connecting over BLE GATT (0xFFE0) to BLE: HC-05 (37D88A469DA6)...
+[PC] BLE GATT handle ready (RX=0xFFE1, TX=0xFFE1); enabling notifications...
+[PC] BLE GATT connected & RX notifications active (RX=0xFFE1, TX=0xFFE1)
+[TX 0xFFE1] ?
+ALT black tape / white tile
+TRIAL: learn from START
+Last recorded fault: Stopped by button
+Run: dry from START [ALT-1000]
+J cm=41 exits=10 move=3
+P ms=531

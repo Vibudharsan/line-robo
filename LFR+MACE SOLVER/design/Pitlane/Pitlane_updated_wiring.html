@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pitlane Updated Wiring — With HC-05 Bluetooth &amp; Decoupling Capacitors</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: #eef1f5;
+    color: #1e2430;
+    padding: 18px;
+    width: 1180px;
+  }
+  .section {
+    background: #f5f7fa;
+    border: 1px solid #d5dce6;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+  .kicker {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #19559b;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    border-left: 3px solid #19559b;
+    padding-left: 8px;
+  }
+  h2 {
+    font-size: 21px;
+    font-weight: 700;
+    color: #131b26;
+    margin-bottom: 2px;
+    padding-left: 11px;
+  }
+  .sub {
+    font-size: 12px;
+    color: #5b6778;
+    margin-bottom: 14px;
+    padding-left: 11px;
+  }
+  .card {
+    background: #ffffff;
+    border: 1px solid #d9e0ea;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .card-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .card-title { font-size: 13.5px; font-weight: 700; color: #131b26; }
+  .card-note { font-size: 11px; color: #677487; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3-bb { display: grid; grid-template-columns: 220px 580px 1fr; gap: 12px; align-items: start; }
+  .box {
+    border: 1px solid #dce2eb;
+    border-radius: 7px;
+    padding: 10px 12px;
+    background: #fafbfd;
+  }
+  .box-green { background: #effaf3; border-color: #b7e2c7; }
+  .box-amber { background: #fff8eb; border-color: #f1d39d; }
+  .box-blue { background: #eef5fc; border-color: #bfd7f2; }
+  .box-pink { background: #fdf3f4; border-color: #efcbd0; }
+  .box-purple { background: #f5f2fc; border-color: #d2c5f0; }
+  .badge-new {
+    display: inline-block;
+    background: #6d28d9;
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+    vertical-align: middle;
+    margin-left: 5px;
+  }
+  .sm { font-size: 11.5px; line-height: 1.45; color: #364152; }
+  .xs { font-size: 10.5px; line-height: 1.4; color: #5b6778; }
+  table.pinmap { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.pinmap th { text-align: left; font-size: 10px; color: #677487; padding-bottom: 4px; border-bottom: 1px solid #e4e9f0; }
+  table.pinmap td { padding: 2.5px 0; }
+  .pin-blue { color: #1558a8; font-weight: 700; font-family: Consolas, monospace; }
+  .pin-purple { color: #6d28d9; font-weight: 700; font-family: Consolas, monospace; }
+  .pin-red { color: #b91c1c; font-weight: 700; font-family: Consolas, monospace; }
+  .hole-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 3.5px 6px;
+    border: 1px solid #e3e8ef;
+    border-radius: 5px;
+    margin-bottom: 4px;
+    background: #fff;
+    font-size: 11px;
+  }
+  .hole-row.pwr { background: #fdf4f4; border-color: #f1ccd1; }
+  .hole-row.new { background: #f6f2ff; border-color: #d6c8f7; }
+  .hole-id {
+    font-family: Consolas, monospace;
+    font-weight: 700;
+    min-width: 30px;
+    color: #1e293b;
+  }
+  .hole-row.pwr .hole-id { color: #b91c1c; }
+  .hole-row.new .hole-id { color: #6d28d9; }
+  .sensor-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .sensor-table th { font-size: 10px; color: #677487; text-align: left; padding: 0 6px 6px; }
+  .sensor-table td { padding: 4px 6px; border-top: 1px solid #eef2f6; }
+  .tag {
+    display: inline-block;
+    min-width: 34px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #e8f0fb;
+    color: #1558a8;
+  }
+  .tag.red { background: #fde8e8; color: #b91c1c; }
+  .tag.dark { background: #e5e7eb; color: #1f2937; }
+  .line-bar {
+    height: 2px;
+    background: #2563eb;
+    position: relative;
+    margin: 0 6px;
+  }
+  .line-bar.red { background: #dc2626; }
+  .line-bar.dark { background: #374151; }
+  .line-bar::before, .line-bar::after {
+    content: "";
+    position: absolute;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    border: 1.5px solid inherit;
+    background: #fff;
+    top: -3px;
+  }
+  .line-bar::before { left: -4px; border-color: #2563eb; }
+  .line-bar::after { right: -4px; border-color: #2563eb; }
+  .line-bar.red::before, .line-bar.red::after { border-color: #dc2626; }
+  .line-bar.dark::before, .line-bar.dark::after { border-color: #374151; }
+</style>
+</head>
+<body>
+
+<!-- SECTION 1 -->
+<div class="section">
+  <div class="kicker">Pitlane / Updated Wiring / 1 of 3</div>
+  <h2>Power wiring, bulk capacitor and shared ground</h2>
+  <div class="sub">Matches your current single-buck setup, adding the 470 µF bulk capacitor at VM–GND and the removable HC-05 5 V feed.</div>
+
+  <div class="card">
+    <div class="card-title-row">
+      <div class="card-title">Battery-only connection</div>
+      <div class="card-note">Disconnect USB and HC-05 RX/TX before uploading code.</div>
+    </div>
+    <svg width="100%" viewBox="0 0 1038 205">
+      <!-- 2S Battery -->
+      <rect x="6" y="10" width="195" height="142" rx="7" fill="#fafbfd" stroke="#dce2eb"/>
+      <text x="18" y="30" font-size="13" font-weight="700" fill="#131b26">2S battery pack</text>
+      <text x="18" y="45" font-size="10.5" fill="#5b6778">7.4 V nominal · 8.4 V full</text>
+      <rect x="28" y="58" width="90" height="36" rx="5" fill="#1f2937"/>
+      <text x="73" y="81" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">2S</text>
+      <text x="155" y="70" font-size="13" font-weight="700" fill="#c2410c">+</text>
+      <text x="155" y="110" font-size="15" font-weight="700" fill="#475569">−</text>
+      <text x="18" y="128" font-size="10" fill="#5b6778">Main switch on + before split.</text>
+      <text x="18" y="141" font-size="10" fill="#5b6778">Check polarity before powering.</text>
+
+      <!-- Battery + split lines -->
+      <line x1="170" y1="66" x2="295" y2="66" stroke="#b45309" stroke-width="2.2"/>
+      <circle cx="170" cy="66" r="3.5" fill="#fff" stroke="#b45309" stroke-width="2"/>
+      <text x="208" y="58" font-size="10" font-weight="600" fill="#b45309">Battery + splits here</text>
+      <line x1="252" y1="66" x2="252" y2="122" stroke="#b45309" stroke-width="2.2"/>
+      <circle cx="252" cy="66" r="3.5" fill="#b45309"/>
+      <line x1="252" y1="122" x2="295" y2="122" stroke="#b45309" stroke-width="2.2"/>
+      <circle cx="295" cy="66" r="3.5" fill="#fff" stroke="#b45309" stroke-width="2"/>
+      <circle cx="295" cy="122" r="3.5" fill="#fff" stroke="#b45309" stroke-width="2"/>
+
+      <!-- Battery - GND -->
+      <line x1="170" y1="106" x2="225" y2="106" stroke="#64748b" stroke-width="2"/>
+      <circle cx="170" cy="106" r="3.5" fill="#fff" stroke="#64748b" stroke-width="2"/>
+      <line x1="225" y1="106" x2="225" y2="120" stroke="#64748b" stroke-width="2"/>
+      <line x1="214" y1="120" x2="236" y2="120" stroke="#64748b" stroke-width="2"/>
+      <line x1="218" y1="125" x2="232" y2="125" stroke="#64748b" stroke-width="1.8"/>
+      <line x1="222" y1="130" x2="228" y2="130" stroke="#64748b" stroke-width="1.5"/>
+
+      <!-- Blue Buck Converter -->
+      <rect x="300" y="10" width="275" height="78" rx="7" fill="#fafbfd" stroke="#dce2eb"/>
+      <text x="314" y="30" font-size="13" font-weight="700" fill="#131b26">Blue buck converter (LM2596)</text>
+      <text x="314" y="45" font-size="11" font-weight="700" fill="#b45309">IN+</text>
+      <text x="530" y="45" font-size="11" font-weight="700" fill="#0f766e">OUT+</text>
+      <text x="314" y="64" font-size="10.2" fill="#5b6778">Set output to 6.0 V on battery before connecting.</text>
+      <text x="314" y="77" font-size="10.2" fill="#5b6778">IN− and OUT− join common ground.</text>
+
+      <!-- Nano VIN -->
+      <rect x="300" y="96" width="275" height="58" rx="7" fill="#fafbfd" stroke="#dce2eb"/>
+      <text x="314" y="115" font-size="13" font-weight="700" fill="#131b26">Arduino Nano beside the board</text>
+      <text x="314" y="130" font-size="11" font-weight="700" fill="#b45309">VIN</text>
+      <text x="342" y="130" font-size="10.2" fill="#5b6778">Keep pack ≥ 7.8 V so VIN stays ≥ 7 V under load.</text>
+      <text x="314" y="144" font-size="10.2" fill="#5b6778">Nano 5 V feeds sensor, driver VCC, and HC-05 VCC.</text>
+
+      <!-- Buck OUT+ to Driver VM + 470uF cap -->
+      <line x1="575" y1="42" x2="710" y2="42" stroke="#0d9488" stroke-width="2.2"/>
+      <circle cx="575" cy="42" r="3.5" fill="#fff" stroke="#0d9488" stroke-width="2"/>
+      <circle cx="710" cy="42" r="3.5" fill="#fff" stroke="#0d9488" stroke-width="2"/>
+
+      <!-- Red driver VM + 470uF cap box -->
+      <rect x="714" y="10" width="318" height="84" rx="7" fill="#effaf3" stroke="#b7e2c7"/>
+      <text x="728" y="30" font-size="13" font-weight="700" fill="#131b26">Red driver VM + 470 µF Cap</text>
+      <rect x="928" y="16" width="36" height="15" rx="3" fill="#6d28d9"/>
+      <text x="946" y="27" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">NEW</text>
+      <text x="728" y="46" font-size="11" font-weight="700" fill="#0f766e">Blue buck OUT+ (6 V) → Driver VM directly</text>
+      <text x="728" y="63" font-size="10.5" font-weight="700" fill="#5b21b6">+ 470 µF 25 V electrolytic across VM (+) and GND (−)</text>
+      <text x="728" y="78" font-size="10" fill="#475569">Place right at driver VM/GND pins to stop reversal voltage dips.</text>
+
+      <!-- Battery + VIN note box -->
+      <rect x="714" y="101" width="318" height="53" rx="7" fill="#fff8eb" stroke="#f1d39d"/>
+      <text x="728" y="120" font-size="12" font-weight="700" fill="#92400e">Battery + is the VIN feed</text>
+      <text x="728" y="135" font-size="10.2" fill="#78350f">Keep raw battery wires off the breadboard.</text>
+      <text x="728" y="148" font-size="10.2" fill="#78350f">Start button goes to D2; HC-05 stays on 5 V only.</text>
+
+      <!-- Common Ground strip -->
+      <rect x="6" y="166" width="1026" height="30" rx="6" fill="#f1f5f9" stroke="#d5dce6"/>
+      <text x="18" y="185" font-size="11" font-weight="700" fill="#1e293b">COMMON GROUND</text>
+      <text x="145" y="185" font-size="11" fill="#475569">Join battery −, buck IN−, buck OUT−, and driver GND directly. Run a GND wire from driver GND to I9, and link Nano GND to J15.</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <div class="card-title">5 V for the sensor, driver logic, and removable HC-05 <span class="badge-new">UPDATED</span></div>
+    <svg width="100%" viewBox="0 0 1038 92" style="margin-top:6px;">
+      <rect x="4" y="10" width="190" height="72" rx="7" fill="#fdf3f4" stroke="#efcbd0"/>
+      <text x="16" y="34" font-size="13" font-weight="700" fill="#991b1b">Nano 5V pin</text>
+      <text x="16" y="52" font-size="10.5" fill="#7f1d1d">One insulated joint splits it</text>
+
+      <line x1="194" y1="46" x2="400" y2="46" stroke="#dc2626" stroke-width="2.2"/>
+      <circle cx="194" cy="46" r="3.5" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+      <text x="275" y="37" font-size="10" font-weight="700" fill="#b91c1c" text-anchor="middle">Insulated split</text>
+      <circle cx="400" cy="46" r="3.5" fill="#dc2626"/>
+      <line x1="400" y1="22" x2="400" y2="70" stroke="#dc2626" stroke-width="2.2"/>
+      <line x1="400" y1="22" x2="585" y2="22" stroke="#dc2626" stroke-width="2.2"/>
+      <line x1="400" y1="70" x2="585" y2="70" stroke="#dc2626" stroke-width="2.2"/>
+      <circle cx="585" cy="22" r="3.5" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+      <circle cx="585" cy="70" r="3.5" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+
+      <rect x="590" y="6" width="442" height="32" rx="6" fill="#fdf3f4" stroke="#efcbd0"/>
+      <text x="606" y="26" font-size="12" font-weight="700" fill="#991b1b">Direct to sensor +5V</text>
+
+      <rect x="590" y="44" width="442" height="40" rx="6" fill="#fdf3f4" stroke="#efcbd0"/>
+      <text x="606" y="61" font-size="12" font-weight="700" fill="#991b1b">Breadboard J13 → H13 (Driver VCC) &amp; I13 (HC-05 VCC)</text>
+      <text x="606" y="76" font-size="10" fill="#6d28d9" font-weight="600">I13 was previously free — plug HC-05 VCC here during wireless tests.</text>
+    </svg>
+  </div>
+</div>
+
+<!-- SECTION 2 -->
+<div class="section">
+  <div class="kicker">Pitlane / Updated Wiring / 2 of 3</div>
+  <h2>Driver, breadboard, HC-05 Bluetooth &amp; motor noise caps</h2>
+  <div class="sub">Nano stays beside the breadboard. HC-05 uses free columns 13, 15, 16, and 17 on rows G–J (unplug D0/D1 during USB upload).</div>
+
+  <div class="card">
+    <div class="grid-3-bb">
+      <!-- Left column: driver + BT pins -->
+      <div>
+        <div class="box" style="margin-bottom:8px;">
+          <div style="font-weight:700;font-size:12.5px;margin-bottom:6px;">Driver control wires</div>
+          <table class="pinmap">
+            <tr><th>NANO</th><th></th><th>RED DRIVER</th></tr>
+            <tr><td class="pin-blue">D4</td><td>→</td><td><b>STBY</b></td></tr>
+            <tr><td class="pin-blue">D5</td><td>→</td><td><b>PWMA</b></td></tr>
+            <tr><td class="pin-blue">D6</td><td>→</td><td><b>PWMB</b></td></tr>
+            <tr><td class="pin-blue">D7</td><td>→</td><td><b>AIN1</b></td></tr>
+            <tr><td class="pin-blue">D8</td><td>→</td><td><b>AIN2</b></td></tr>
+            <tr><td class="pin-blue">D9</td><td>→</td><td><b>BIN1</b></td></tr>
+            <tr><td class="pin-blue">D10</td><td>→</td><td><b>BIN2</b></td></tr>
+          </table>
+          <div style="border-top:1px solid #e4e9f0;margin:8px 0 6px;padding-top:6px;">
+            <div style="font-weight:700;font-size:11.5px;margin-bottom:2px;">Momentary start button</div>
+            <div class="xs">Nano <b>D2</b> → one contact<br>Other contact → <b>H9 (GND)</b></div>
+          </div>
+        </div>
+
+        <div class="box box-purple">
+          <div style="font-weight:700;font-size:12px;color:#5b21b6;margin-bottom:5px;">HC-05 Bluetooth <span class="badge-new">NEW</span></div>
+          <table class="pinmap">
+            <tr><td class="pin-red">I13 (5V)</td><td>→</td><td><b>HC-05 VCC</b></td></tr>
+            <tr><td class="pin-purple">H15 (GND)</td><td>→</td><td><b>HC-05 GND</b></td></tr>
+            <tr><td class="pin-purple">HC-05 TXD</td><td>→</td><td class="pin-blue">Nano D0 (RX)</td></tr>
+            <tr><td class="pin-blue">Nano D1 (TX)</td><td>→</td><td><b>I16</b> (1k/2.2k)</td></tr>
+            <tr><td class="pin-purple">J17 (3.3V)</td><td>→</td><td><b>HC-05 RXD</b></td></tr>
+          </table>
+          <div class="xs" style="margin-top:5px;color:#5b21b6;">Unplug TXD/RXD for USB flash &amp; before competition deposit.</div>
+        </div>
+      </div>
+
+      <!-- Center: Buck + Breadboard SVG -->
+      <div class="box" style="padding:10px;background:#fff;">
+        <svg width="100%" viewBox="0 0 560 405">
+          <!-- Buck mount area (Rows A-E covered) -->
+          <rect x="6" y="4" width="548" height="146" rx="8" fill="#136a94"/>
+          <text x="22" y="30" font-size="14" font-weight="700" fill="#fff">Blue buck board mounted over upper half (rows A–E)</text>
+          <text x="22" y="50" font-size="11" fill="#dbeafe">Keep the underside insulated. Rows G–J below remain fully accessible.</text>
+          <!-- Simple buck graphic -->
+          <rect x="370" y="16" width="166" height="122" rx="6" fill="#0d4f70" stroke="#7dd3fc" stroke-width="1.2"/>
+          <rect x="405" y="42" width="44" height="44" rx="4" fill="#1e293b" stroke="#64748b"/>
+          <text x="427" y="68" font-size="11" font-weight="700" fill="#cbd5e1" text-anchor="middle">150</text>
+          <circle cx="485" cy="40" r="15" fill="#cbd5e1" stroke="#475569"/>
+          <circle cx="485" cy="108" r="15" fill="#cbd5e1" stroke="#475569"/>
+          <rect x="382" y="24" width="14" height="10" fill="#f59e0b"/>
+          <text x="22" y="124" font-size="11" font-weight="700" fill="#bae6fd">470 µF 25 V cap goes at the Red Driver (VM–GND), not here.</text>
+
+          <!-- Breadboard lower half: Cols 1..17, Rows G..J -->
+          <rect x="6" y="158" width="548" height="228" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+          <text x="280" y="177" font-size="11.5" font-weight="700" fill="#334155" text-anchor="middle">Breadboard Lower Half (Columns 1 to 17, Rows G–J accessible)</text>
+
+          <!-- Highlight Column 9 (GND), Column 13 (5V), Column 15 (GND), Column 17 (3.3V TX) -->
+          <rect x="266" y="188" width="24" height="148" rx="4" fill="#e2e8f0" opacity="0.65"/>
+          <rect x="386" y="188" width="24" height="148" rx="4" fill="#fee2e2" opacity="0.7"/>
+          <rect x="446" y="188" width="24" height="148" rx="4" fill="#ede9fe" opacity="0.7"/>
+          <rect x="506" y="188" width="24" height="148" rx="4" fill="#ede9fe" opacity="0.7"/>
+
+          <!-- Draw grid labels + holes -->
+          <g font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#475569">
+            <text x="18" y="206">G</text><text x="538" y="206">G</text>
+            <text x="18" y="244">H</text><text x="538" y="244">H</text>
+            <text x="18" y="282">I</text><text x="538" y="282">I</text>
+            <text x="18" y="320">J</text><text x="538" y="320">J</text>
+          </g>
+
+          <!-- Holes generated for cols 1..17: x = 38 + (col-1)*30 -->
+          <script type="text/plain"></script>
+          <!-- Col labels -->
+          <g font-family="Segoe UI, sans-serif" font-size="10.5" font-weight="700" fill="#475569" text-anchor="middle">
+            <text x="38" y="349">1</text><text x="68" y="349">2</text><text x="98" y="349">3</text>
+            <text x="128" y="349">4</text><text x="158" y="349">5</text><text x="188" y="349">6</text>
+            <text x="218" y="349">7</text><text x="248" y="349">8</text><text x="278" y="349">9</text>
+            <text x="308" y="349">10</text><text x="338" y="349">11</text><text x="368" y="349">12</text>
+            <text x="398" y="349">13</text><text x="428" y="349">14</text><text x="458" y="349">15</text>
+            <text x="488" y="349">16</text><text x="518" y="349">17</text>
+          </g>
+
+          <!-- Draw 17x4 holes -->
+          <g fill="#64748b">
+            <!-- Row G y=202 -->
+            <rect x="35" y="199" width="6" height="6" rx="1"/><rect x="65" y="199" width="6" height="6" rx="1"/><rect x="95" y="199" width="6" height="6" rx="1"/>
+            <rect x="125" y="199" width="6" height="6" rx="1"/><rect x="155" y="199" width="6" height="6" rx="1"/><rect x="185" y="199" width="6" height="6" rx="1"/>
+            <rect x="215" y="199" width="6" height="6" rx="1"/><rect x="245" y="199" width="6" height="6" rx="1"/><rect x="275" y="199" width="6" height="6" rx="1"/>
+            <rect x="305" y="199" width="6" height="6" rx="1"/><rect x="335" y="199" width="6" height="6" rx="1"/><rect x="365" y="199" width="6" height="6" rx="1"/>
+            <rect x="395" y="199" width="6" height="6" rx="1"/><rect x="425" y="199" width="6" height="6" rx="1"/><rect x="455" y="199" width="6" height="6" rx="1"/>
+            <rect x="485" y="199" width="6" height="6" rx="1"/><rect x="515" y="199" width="6" height="6" rx="1"/>
+            <!-- Row H y=240 -->
+            <rect x="35" y="237" width="6" height="6" rx="1"/><rect x="65" y="237" width="6" height="6" rx="1"/><rect x="95" y="237" width="6" height="6" rx="1"/>
+            <rect x="125" y="237" width="6" height="6" rx="1"/><rect x="155" y="237" width="6" height="6" rx="1"/><rect x="185" y="237" width="6" height="6" rx="1"/>
+            <rect x="215" y="237" width="6" height="6" rx="1"/><rect x="245" y="237" width="6" height="6" rx="1"/><rect x="275" y="237" width="6" height="6" rx="1"/>
+            <rect x="305" y="237" width="6" height="6" rx="1"/><rect x="335" y="237" width="6" height="6" rx="1"/><rect x="365" y="237" width="6" height="6" rx="1"/>
+            <rect x="395" y="237" width="6" height="6" rx="1"/><rect x="425" y="237" width="6" height="6" rx="1"/><rect x="455" y="237" width="6" height="6" rx="1"/>
+            <rect x="485" y="237" width="6" height="6" rx="1"/><rect x="515" y="237" width="6" height="6" rx="1"/>
+            <!-- Row I y=278 -->
+            <rect x="35" y="275" width="6" height="6" rx="1"/><rect x="65" y="275" width="6" height="6" rx="1"/><rect x="95" y="275" width="6" height="6" rx="1"/>
+            <rect x="125" y="275" width="6" height="6" rx="1"/><rect x="155" y="275" width="6" height="6" rx="1"/><rect x="185" y="275" width="6" height="6" rx="1"/>
+            <rect x="215" y="275" width="6" height="6" rx="1"/><rect x="245" y="275" width="6" height="6" rx="1"/><rect x="275" y="275" width="6" height="6" rx="1"/>
+            <rect x="305" y="275" width="6" height="6" rx="1"/><rect x="335" y="275" width="6" height="6" rx="1"/><rect x="365" y="275" width="6" height="6" rx="1"/>
+            <rect x="395" y="275" width="6" height="6" rx="1"/><rect x="425" y="275" width="6" height="6" rx="1"/><rect x="455" y="275" width="6" height="6" rx="1"/>
+            <rect x="485" y="275" width="6" height="6" rx="1"/><rect x="515" y="275" width="6" height="6" rx="1"/>
+            <!-- Row J y=316 -->
+            <rect x="35" y="313" width="6" height="6" rx="1"/><rect x="65" y="313" width="6" height="6" rx="1"/><rect x="95" y="313" width="6" height="6" rx="1"/>
+            <rect x="125" y="313" width="6" height="6" rx="1"/><rect x="155" y="313" width="6" height="6" rx="1"/><rect x="185" y="313" width="6" height="6" rx="1"/>
+            <rect x="215" y="313" width="6" height="6" rx="1"/><rect x="245" y="313" width="6" height="6" rx="1"/><rect x="275" y="313" width="6" height="6" rx="1"/>
+            <rect x="305" y="313" width="6" height="6" rx="1"/><rect x="335" y="313" width="6" height="6" rx="1"/><rect x="365" y="313" width="6" height="6" rx="1"/>
+            <rect x="395" y="313" width="6" height="6" rx="1"/><rect x="425" y="313" width="6" height="6" rx="1"/><rect x="455" y="313" width="6" height="6" rx="1"/>
+            <rect x="485" y="313" width="6" height="6" rx="1"/><rect x="515" y="313" width="6" height="6" rx="1"/>
+          </g>
+
+          <!-- Existing 220 Ohm Resistor I4 to I8 -->
+          <line x1="128" y1="278" x2="248" y2="278" stroke="#64748b" stroke-width="2.5"/>
+          <rect x="158" y="270" width="60" height="16" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="1.2"/>
+          <rect x="166" y="270" width="5" height="16" fill="#dc2626"/>
+          <rect x="176" y="270" width="5" height="16" fill="#dc2626"/>
+          <rect x="186" y="270" width="5" height="16" fill="#92400e"/>
+          <rect x="204" y="270" width="4" height="16" fill="#d97706"/>
+          <text x="188" y="263" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">220 Ω (I4–I8)</text>
+
+          <!-- Existing Red LED J8 (long) to J9 (short) -->
+          <path d="M 248 316 C 248 292, 278 292, 278 316" fill="none" stroke="#64748b" stroke-width="2"/>
+          <ellipse cx="263" cy="296" rx="9" ry="11" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/>
+
+          <!-- Existing Pin Circles -->
+          <g fill="#fff" stroke-width="2">
+            <!-- Col 4: J4, I4 -->
+            <circle cx="128" cy="316" r="5" stroke="#7c3aed"/>
+            <circle cx="128" cy="278" r="5" stroke="#7c3aed"/>
+            <!-- Col 8: I8, J8 -->
+            <circle cx="248" cy="278" r="5" stroke="#7c3aed"/>
+            <circle cx="248" cy="316" r="5" stroke="#7c3aed"/>
+            <!-- Col 9: G9, H9, I9, J9 -->
+            <circle cx="278" cy="202" r="5" stroke="#1e293b"/>
+            <circle cx="278" cy="240" r="5" stroke="#1e293b"/>
+            <circle cx="278" cy="278" r="5" stroke="#1e293b"/>
+            <circle cx="278" cy="316" r="5" stroke="#1e293b"/>
+            <!-- Col 13: H13, I13(NEW), J13 -->
+            <circle cx="398" cy="240" r="5" stroke="#dc2626"/>
+            <circle cx="398" cy="278" r="5" stroke="#6d28d9" fill="#f3e8ff"/>
+            <circle cx="398" cy="316" r="5" stroke="#dc2626"/>
+          </g>
+          <text x="128" y="366" font-size="10" font-weight="700" fill="#6d28d9" text-anchor="middle">D12 → J4</text>
+
+          <!-- NEW HC-05 Divider: Col 15 (GND), Col 16 (Nano D1 TX), Col 17 (3.3V -> HC05 RXD) -->
+          <!-- 1k Resistor H16 to H17 -->
+          <line x1="488" y1="240" x2="518" y2="240" stroke="#6d28d9" stroke-width="2.5"/>
+          <rect x="491" y="233" width="24" height="14" rx="3" fill="#ddd6fe" stroke="#5b21b6" stroke-width="1.2"/>
+          <text x="503" y="226" font-size="10" font-weight="700" fill="#5b21b6" text-anchor="middle">1 kΩ</text>
+
+          <!-- 2.2k Resistor I17 to I15 (arched slightly above row I) -->
+          <path d="M 458 278 L 458 278 L 518 278" stroke="#6d28d9" stroke-width="2.5"/>
+          <rect x="469" y="271" width="38" height="14" rx="3" fill="#ddd6fe" stroke="#5b21b6" stroke-width="1.2"/>
+          <text x="488" y="298" font-size="10" font-weight="700" fill="#5b21b6" text-anchor="middle">2.2 kΩ</text>
+
+          <!-- New Hole Rings -->
+          <circle cx="458" cy="240" r="5" fill="#f3e8ff" stroke="#6d28d9" stroke-width="2"/> <!-- H15 HC05 GND -->
+          <circle cx="458" cy="278" r="5" fill="#f3e8ff" stroke="#6d28d9" stroke-width="2"/> <!-- I15 2.2k -->
+          <circle cx="458" cy="316" r="5" fill="#f3e8ff" stroke="#1e293b" stroke-width="2"/> <!-- J15 Nano GND -->
+          <circle cx="488" cy="240" r="5" fill="#f3e8ff" stroke="#6d28d9" stroke-width="2"/> <!-- H16 1k -->
+          <circle cx="488" cy="278" r="5" fill="#f3e8ff" stroke="#6d28d9" stroke-width="2"/> <!-- I16 Nano D1 -->
+          <circle cx="518" cy="240" r="5" fill="#f3e8ff" stroke="#6d28d9" stroke-width="2"/> <!-- H17 1k -->
+          <circle cx="518" cy="278" r="5" fill="#f3e8ff" stroke="#6d28d9" stroke-width="2"/> <!-- I17 2.2k -->
+          <circle cx="518" cy="316" r="5" fill="#f3e8ff" stroke="#6d28d9" stroke-width="2"/> <!-- J17 HC05 RXD -->
+
+          <!-- Bottom callouts -->
+          <text x="398" y="366" font-size="9.5" font-weight="700" fill="#dc2626" text-anchor="middle">5V (I13=HC05)</text>
+          <text x="458" y="366" font-size="9.5" font-weight="700" fill="#1e293b" text-anchor="middle">GND</text>
+          <text x="504" y="382" font-size="9.5" font-weight="700" fill="#6d28d9" text-anchor="middle">D1→I16 | J17→HC-05 RXD</text>
+
+          <!-- Tiny labels inside holes -->
+          <g font-size="8.5" font-weight="700" fill="#334155">
+            <text x="285" y="205">G9</text><text x="285" y="243">H9</text>
+            <text x="285" y="281">I9</text><text x="285" y="319">J9</text>
+            <text x="405" y="243" fill="#b91c1c">H13</text><text x="405" y="281" fill="#6d28d9">I13</text><text x="405" y="319" fill="#b91c1c">J13</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Right column: Breadboard holes -->
+      <div>
+        <div style="font-weight:700;font-size:12.5px;margin-bottom:6px;">Breadboard holes (G–J)</div>
+        <div class="hole-row pwr"><span class="hole-id">J13</span><span>5 V from Nano split</span></div>
+        <div class="hole-row pwr"><span class="hole-id">H13</span><span>To driver VCC</span></div>
+        <div class="hole-row new"><span class="hole-id">I13</span><span><b>HC-05 VCC</b> (5 V)</span></div>
+        <div class="hole-row"><span class="hole-id">G9</span><span>From Nano GND</span></div>
+        <div class="hole-row"><span class="hole-id">H9</span><span>From start button</span></div>
+        <div class="hole-row"><span class="hole-id">I9</span><span>To driver GND</span></div>
+        <div class="hole-row"><span class="hole-id">J9</span><span>LED short leg</span></div>
+        <div class="hole-row new"><span class="hole-id">J15</span><span>From spare Nano GND</span></div>
+        <div class="hole-row new"><span class="hole-id">H15</span><span><b>HC-05 GND</b> (Col 15)</span></div>
+        <div class="hole-row new"><span class="hole-id">I16</span><span>From <b>Nano D1 (TX)</b></span></div>
+        <div class="hole-row new"><span class="hole-id">H16–17</span><span><b>1 kΩ</b> resistor</span></div>
+        <div class="hole-row new"><span class="hole-id">I17–15</span><span><b>2.2 kΩ</b> resistor</span></div>
+        <div class="hole-row new"><span class="hole-id">J17</span><span>To <b>HC-05 RXD</b> (3.3 V)</span></div>
+        <div class="xs" style="margin-top:6px;">
+          <b>Red finish LED:</b> D12→J4, 220 Ω I4–I8, LED long→J8, short→J9.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Motor output wires + 100nF caps -->
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-title-row" style="margin-bottom:6px;">
+      <div class="card-title">Motor output wires + noise capacitors <span class="badge-new">NEW</span></div>
+      <div class="card-note">Keep VM and motor wires off the breadboard.</div>
+    </div>
+    <div class="grid-2">
+      <div class="box box-purple">
+        <div class="sm"><b>AO1 and AO2 → left motor</b></div>
+        <div class="xs">Solder <b>1× 100 nF (104) ceramic disc cap</b> directly across the left motor's two metal tabs (non-polarized).</div>
+      </div>
+      <div class="box box-purple">
+        <div class="sm"><b>BO1 and BO2 → right motor</b></div>
+        <div class="xs">Solder <b>1× 100 nF (104) ceramic disc cap</b> directly across the right motor's two metal tabs (non-polarized).</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 3 -->
+<div class="section" style="margin-bottom:0;">
+  <div class="kicker">Pitlane / Updated Wiring / 3 of 3</div>
+  <h2>All ten front-sensor wires (unchanged)</h2>
+  <div class="sub">Curved Robojunkies 8-sensor analog strip → Arduino Nano A0–A7, 5 V split, and GND.</div>
+
+  <div class="card" style="margin-bottom:0;">
+    <table class="sensor-table">
+      <thead>
+        <tr><th style="width:180px;">SENSOR LABEL</th><th style="width:140px;">SIGNAL</th><th>CONNECTION</th><th style="width:240px;">ARDUINO NANO</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="tag">0</span></td><td class="xs">Analog signal</td><td><div class="line-bar"></div></td><td class="pin-blue">Nano A0</td></tr>
+        <tr><td><span class="tag">1</span></td><td class="xs">Analog signal</td><td><div class="line-bar"></div></td><td class="pin-blue">Nano A1</td></tr>
+        <tr><td><span class="tag">2</span></td><td class="xs">Analog signal</td><td><div class="line-bar"></div></td><td class="pin-blue">Nano A2</td></tr>
+        <tr><td><span class="tag">3</span></td><td class="xs">Analog signal</td><td><div class="line-bar"></div></td><td class="pin-blue">Nano A3</td></tr>
+        <tr><td><span class="tag red">+5V</span></td><td class="xs">Sensor supply</td><td><div class="line-bar red"></div></td><td class="pin-red">Direct branch from Nano 5V split</td></tr>
+        <tr><td><span class="tag dark">GND</span></td><td class="xs">Sensor ground</td><td><div class="line-bar dark"></div></td><td><b>Directly to a spare Nano GND</b></td></tr>
+        <tr><td><span class="tag">4</span></td><td class="xs">Analog signal</td><td><div class="line-bar"></div></td><td class="pin-blue">Nano A4</td></tr>
+        <tr><td><span class="tag">5</span></td><td class="xs">Analog signal</td><td><div class="line-bar"></div></td><td class="pin-blue">Nano A5</td></tr>
+        <tr><td><span class="tag">6</span></td><td class="xs">Analog signal</td><td><div class="line-bar"></div></td><td class="pin-blue">Nano A6</td></tr>
+        <tr><td><span class="tag">7</span></td><td class="xs">Analog signal</td><td><div class="line-bar"></div></td><td class="pin-blue">Nano A7</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</body>
+</html>

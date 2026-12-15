@@ -1,0 +1,25 @@
+# Archive copy of the project folder (duplicate of the tracked sources)
+*.zip
+
+# Build output (verified .hex releases under code/build/verified-* are kept)
+LFR+MACE SOLVER/code/build/*
+!LFR+MACE SOLVER/code/build/verified-*/
+*.exe
+*.elf
+*.eep
+
+# Generated CAD meshes/exports (regenerate from Pitlane.scad)
+LFR+MACE SOLVER/design/Pitlane/.cache/
+
+# Test-run videos (kept locally; too large for the repo)
+*.mp4
+*.mov
+
+# Python
+__pycache__/
+*.pyc
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini

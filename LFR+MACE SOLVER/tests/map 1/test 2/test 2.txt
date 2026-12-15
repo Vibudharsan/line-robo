@@ -1,0 +1,25 @@
+[PC] Connecting over BLE GATT (0xFFE0) to BLE: HC-05 (37D88A469DA6)...
+[PC] BLE GATT handle ready (RX=0xFFE1, TX=0xFFE1); enabling notifications...
+[PC] BLE GATT connected & RX notifications active (RX=0xFFE1, TX=0xFFE1)
+New maze: route cleared. Tap on white, then black
+Calibration saved
+Run: dry from START
+J cm=19 exits=9 move=3
+P ms=1524
+J cm=19 exits=0 move=2
+P ms=1668
+J cm=20 exits=9 move=3
+P ms=1506
+Map resynchronised; retaining START trace
+J cm=20 exits=0 move=2
+P ms=1688
+Map resynchronised; retaining START trace
+J cm=20 exits=9 move=3
+P ms=1554
+J cm=20 exits=0 move=2
+P ms=1658
+J cm=20 exits=9 move=3
+P ms=1540
+J cm=20 exits=0 move=2
+Stopped by button
+

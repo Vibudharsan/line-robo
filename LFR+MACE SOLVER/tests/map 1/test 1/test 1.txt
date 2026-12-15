@@ -1,0 +1,176 @@
+[PC] Connecting over BLE GATT (0xFFE0) to BLE: HC-05 (37D88A469DA6)...
+[PC] BLE GATT handle ready (RX=0xFFE1, TX=0xFFE1); enabling notifications...
+[PC] Waiting for HC-05 BLE link (0x80070079 - power on robot & keep close)...
+[PC] BLE GATT connected & RX notifications active (RX=0xFFE1, TX=0xFFE1)
+New maze: route cleared. Tap on white, then black
+Calibration saved
+Run: dry from START
+J cm=72 exits=9 move=3
+P ms=725
+J cm=14 exits=3 move=0
+J cm=11 exits=3 move=0
+Map resynchronised; retaining START trace
+J cm=110 exits=11 move=3
+P ms=595
+J cm=14 exits=3 move=0
+J cm=18 exits=0 move=2
+P ms=992
+J cm=14 exits=3 move=1
+P ms=315
+J cm=55 exits=9 move=3
+P ms=188
+J cm=9 exits=8 move=3
+P ms=328
+J cm=14 exits=8 move=3
+P ms=189
+J cm=88 exits=3 move=0
+J cm=9 exits=0 move=2
+P ms=526
+J cm=14 exits=2 move=1
+P ms=175
+J cm=51 exits=2 move=1
+P ms=211
+J cm=9 exits=2 move=1
+P ms=292
+J cm=14 exits=2 move=1
+P ms=176
+J cm=73 exits=11 move=3
+P ms=689
+J cm=14 exits=3 move=2
+P ms=1248
+Map resynchronised; retaining START trace
+J cm=79 exits=8 move=3
+P ms=219
+J cm=9 exits=8 move=3
+P ms=300
+J cm=14 exits=8 move=3
+P ms=173
+J cm=48 exits=8 move=3
+P ms=265
+J cm=9 exits=8 move=3
+P ms=252
+J cm=101 exits=2 move=1
+P ms=217
+J cm=9 exits=2 move=1
+P ms=323
+J cm=29 exits=3 move=0
+J cm=14 exits=10 move=3
+P ms=235
+J cm=14 exits=8 move=3
+P ms=234
+J cm=102 exits=3 move=0
+J cm=9 exits=3 move=0
+J cm=73 exits=0 move=2
+P ms=1582
+J cm=45 exits=9 move=3
+P ms=807
+J cm=14 exits=3 move=0
+J cm=9 exits=3 move=0
+J cm=13 exits=0 move=2
+P ms=1154
+J cm=14 exits=3 move=1
+P ms=776
+J cm=10 exits=9 move=3
+P ms=1131
+J cm=14 exits=3 move=0
+J cm=9 exits=3 move=0
+J cm=103 exits=11 move=3
+P ms=572
+J cm=14 exits=3 move=0
+J cm=18 exits=0 move=2
+P ms=995
+J cm=14 exits=3 move=1
+P ms=303
+J cm=87 exits=3 move=0
+J cm=5 exits=0 move=2
+P ms=462
+J cm=18 exits=2 move=1
+P ms=201
+J cm=49 exits=2 move=2
+P ms=1634
+Map resynchronised; retaining START trace
+J cm=47 exits=8 move=3
+P ms=252
+J cm=10 exits=8 move=3
+P ms=248
+J cm=100 exits=2 move=1
+P ms=218
+J cm=9 exits=2 move=1
+P ms=317
+J cm=30 exits=3 move=0
+J cm=14 exits=10 move=3
+P ms=276
+J cm=14 exits=8 move=3
+P ms=198
+J cm=102 exits=3 move=0
+J cm=9 exits=3 move=0
+J cm=73 exits=0 move=2
+P ms=1575
+J cm=45 exits=9 move=3
+P ms=743
+J cm=14 exits=2 move=1
+P ms=538
+J cm=9 exits=8 move=3
+P ms=394
+J cm=14 exits=8 move=3
+P ms=173
+J cm=6 exits=0 move=2
+P ms=1473
+J cm=18 exits=11 move=3
+P ms=591
+J cm=14 exits=2 move=1
+J cm=94 exits=11 move=3
+P ms=574
+J cm=14 exits=3 move=0
+J cm=18 exits=0 move=2
+P ms=991
+J cm=13 exits=3 move=1
+P ms=300
+J cm=9 exits=3 move=0
+J cm=45 exits=8 move=3
+P ms=238
+J cm=9 exits=8 move=3
+P ms=313
+J cm=14 exits=8 move=3
+P ms=189
+J cm=85 exits=3 move=0
+J cm=4 exits=0 move=2
+P ms=462
+Map resynchronised; retaining START trace
+J cm=23 exits=2 move=1
+P ms=191
+J cm=43 exits=2 move=1
+P ms=208
+J cm=9 exits=2 move=1
+P ms=294
+J cm=14 exits=2 move=1
+P ms=182
+J cm=73 exits=11 move=3
+P ms=664
+J cm=14 exits=3 move=0
+J cm=29 exits=0 move=2
+P ms=1272
+Map resynchronised; retaining START trace
+J cm=9 exits=11 move=3
+P ms=1312
+J cm=9 exits=8 move=3
+P ms=1572
+J cm=14 exits=9 move=3
+P ms=849
+J cm=14 exits=3 move=0
+J cm=9 exits=3 move=0
+J cm=14 exits=2 move=1
+P ms=172
+J cm=14 exits=3 move=0
+J cm=14 exits=3 move=0
+Travelled route
+Dry attempt ms: 141572
+Over practice target
+Untouched RAM bytes: 124
+Start blocked: centre white tape on A3/A4
+Line L->R 11111111 error -2 CHECK alignment/order
+Run: replay
+Stored exit missing
+Start blocked: centre white tape on A3/A4
+Line L->R 00000000 error 0 CHECK alignment/order
+

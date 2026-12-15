@@ -1,0 +1,44 @@
+[PC] Connecting over BLE GATT (0xFFE0) to BLE: HC-05 (37D88A469DA6)...
+[PC] BLE GATT handle ready (RX=0xFFE1, TX=0xFFE1); enabling notifications...
+[PC] BLE GATT connected & RX notifications active (RX=0xFFE1, TX=0xFFE1)
+Start blocked: centre white tape on A3/A4
+Line L->R 11111111 error 0 CHECK alignment/order
+New maze: route cleared. Tap on white, then black
+Calibration saved
+Run: dry from START
+J cm=34 exits=9 move=3
+P ms=376
+J cm=9 exits=8 move=3
+P ms=337
+J cm=9 exits=8 move=3
+P ms=1335
+J cm=12 exits=10 move=3
+P ms=543
+J cm=27 exits=9 move=3
+P ms=1240
+J cm=17 exits=10 move=3
+P ms=312
+J cm=33 exits=0 move=2
+P ms=1501
+J cm=21 exits=9 move=3
+P ms=386
+J cm=9 exits=8 move=3
+P ms=374
+J cm=9 exits=8 move=3
+P ms=1359
+J cm=12 exits=10 move=3
+P ms=539
+J cm=26 exits=9 move=3
+P ms=1266
+J cm=16 exits=10 move=3
+P ms=1370
+J cm=12 exits=10 move=3
+P ms=537
+J cm=27 exits=9 move=3
+P ms=1248
+J cm=17 exits=10 move=3
+P ms=312
+J cm=33 exits=0 move=2
+P ms=1528
+Stopped by button
+

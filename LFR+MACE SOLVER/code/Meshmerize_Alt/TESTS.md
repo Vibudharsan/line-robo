@@ -1,0 +1,68 @@
+# Meshmerize_Alt — 1000 RPM test history
+
+Logs and bot maps are copied into `test_history/` (same folder names as
+`tests/`). Videos stay in `../../tests/...` (too large for the sketch folder).
+The Arduino IDE ignores this file and that folder when compiling.
+
+Robot: Nano + TB6612, 2S LiPo -> LM2596 buck at 6.0 V -> VM, N20 6 V "600-1000 RPM"
+pair, 43.5 mm wheels. Wheels 125 mm outside-to-outside, 95 mm inside-to-inside
+(~110 mm pivot track).
+
+Telemetry line: `@state,mask,error,leftPWM,rightPWM,cm` (state 3 follow,
+4 probe, 5 pivot, 6 parking). `J cm exits move`: move 0 straight, 1 right,
+2 back, 3 left. PWM in telemetry is the *requested* value, before the stall-zone
+mapping below.
+
+## new motors (Dec 13-15, black tape on white, older Alt builds)
+
+| Test | Junctions | How it ended |
+|---|---|---|
+| test 1 | 3 | Turn timeout (x4 attempts), start blocked |
+| TEST 2 | 10 | Start blocked (centre A3/A4) x3, then ran |
+| test 3 | 6 | Turn timeout (first attempt: loose motor) |
+| test 4 | 8 | Turn timeout x3 |
+| test 5 | 2 | Turn timeout, back, 1651 ms, mask 0 |
+| test 6 | 3 | Turn timeout, left, 476 ms, mask 0 |
+| test 7 | 2 | Line lost off side |
+| test 8 | 4 | Turn timeout, left, 476 ms, mask 0 |
+| test 9 | 4 | Turn timeout, left, 476 ms, mask 247 |
+| test 10 | 2 / 4 | Line lost off side (probe) 146 ms |
+| test 11 | 1 / 1 / 4 | Button stop; Turn timeout left 476 ms; Turn timeout back 1652 ms |
+| test 12 | 12 | Line lost off side (follow) 855 ms |
+| motor tests | – | Raised-wheel `m` menu / floor `j` checks, no run |
+
+## final tests (Dec 15, white line on black mat, ALT build 19:32)
+
+| Test | Result |
+|---|---|
+| test 1 | 10 junctions, Turn timeout left 512 ms mask 0 |
+| test 2 | Short run mapped & saved (1 decision); long run 24 junctions, one map resync, Turn timeout right 556 ms mask 224 |
+| test 3 | 9 junctions, Turn timeout left 512 ms mask 0 |
+
+## What the tests show
+
+* 11 of the 17 runs above ended in **Turn timeout**, mostly with mask 0: the
+  pivot simply had not reached the new line yet. 90-degree pivots that did lock
+  took 214-768 ms at 195-235 PWM. For a 1000 RPM motor that is very slow and very
+  variable, so the wheels are close to stall in a pivot.
+* Audio of the 1000 RPM videos is dominated by broadband 200-550 Hz motor/gear
+  noise. The 300 RPM final run shows the 976 Hz Timer0 PWM tone instead. So the
+  "screaming" is the motors being loaded near stall at high duty, not the PWM tone.
+* Final test 3 drove the inside wheel at 105-122 PWM while following. Below
+  ~120, a loaded 1000 RPM N20 draws current without turning.
+
+## Dec 15 change (this build)
+
+* Stall zone: wheel commands between 0 and `motorRunPWM` (120) become 120, or
+  a short brake if under 90. A wheel now either turns or is held, never buzzing.
+* Steering may brake the inside wheel (`steerFloorPWM` 60), so a slower dry run keeps full steering.
+* Dry run slower: follow 145 -> 135, probe/mapping 155 -> 140. Pivot torque unchanged.
+* Replay faster: base 185 -> 200, mapped straights 245 -> 255 (`maxPWM` 255).
+  D3 jumper to GND still gives SAFE replay (140-165).
+* `motorSupplyMv` (default 6000 = no change): set 7400 only if VM is rewired to the 2S pack.
+
+## For the next runs
+
+Save each run in `tests/final tests/test N/` with: logs (`t` on before `p`),
+bot map, video, and a note saying which build was flashed. Then also copy the
+`.txt`/`.png` into `test_history/final tests/`.
