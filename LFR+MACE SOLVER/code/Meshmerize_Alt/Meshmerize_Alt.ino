@@ -22,8 +22,8 @@
 // D3 open: trial 135 (140 probing). Replay 155 near mapped turns, 200 base, up to 255 on mapped straights.
 // D3 grounded: steady trial 135, SAFE replay 140-165. Initial kick still applies.
 // Wheel commands between 0 and 120 are sent as 120 or a brake (stall zone, see Settings.h).
-// VM is the 2S pack directly (no buck). Every command is scaled to its 6 V strength
-// (motorSupplyMv 8000) except MAIN line following, which gets the full battery.
+// VM is the 2S pack directly (no buck). No voltage scaling (motorSupplyMv 6000):
+// every PWM value is a fraction of the full battery.
 // Test history and what each run taught: TESTS.md in this folder.
 // Telemetry reports requested PWM before the 18 ms reversal limit.
 // Send l at rest for the saved log.

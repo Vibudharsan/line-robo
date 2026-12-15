@@ -39,6 +39,7 @@ mapping below.
 | test 2 | Short run mapped & saved (1 decision); long run 24 junctions, one map resync, Turn timeout right 556 ms mask 224 |
 | test 3 | 9 junctions, Turn timeout left 512 ms mask 0 |
 | test 4 | Dec 15 build, buck removed. Robot never moved, no motor sound in video, yet the log counted 105 cm and a 621 ms U-turn, then the HC-05 lost power. Motors got no power: wiring, not code. |
+| test 5 | Wheels spin and scream when lifted, no motion on the ground. Logged 186 cm "driven" in place, then a U-turn timed out at 1402 ms without turning at all (seen=0). That build scaled every command to 6 V strength (pin PWM x0.75). Scaling removed after this test (`motorSupplyMv` 6000). Start blocked twice: robot placed off-centre (00001110). |
 
 ## What the tests show
 
@@ -60,9 +61,8 @@ mapping below.
 * Dry run slower: follow 145 -> 135, probe/mapping 155 -> 140. Pivot torque unchanged.
 * Replay faster: base 185 -> 200, mapped straights 245 -> 255 (`maxPWM` 255).
   D3 jumper to GND still gives SAFE replay (140-165).
-* `motorSupplyMv` 8000 (after test 4): VM is the battery now. Every command is scaled
-  back to its 6 V strength (dry run, turns, probing, start kicks), so the tuned timings
-  still hold and start current stays low. MAIN line following is not scaled: 255 = full pack.
+* `motorSupplyMv`: 8000 for test 5 (commands scaled to 6 V strength), back to 6000
+  (no scaling) after test 5. The robot could not move on the ground with scaling.
 
 ## For the next runs
 

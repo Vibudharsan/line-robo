@@ -80,7 +80,7 @@ constexpr int steerFloorPWM = replacement ? 60 : minFollowPWM;
 // start kicks at their 6 V strength. Only MAIN line following (replay,
 // Follow state) gets the full battery: 255 there = the whole 2S pack.
 // Set 6000 if a working 6 V buck goes back on VM.
-constexpr uint16_t motorSupplyMv = 8000;
+constexpr uint16_t motorSupplyMv = 6000;  // test 5: no scaling, full battery everywhere (user: motors tolerate 2S)
 constexpr uint16_t supplyScale = uint16_t(256UL*6000/motorSupplyMv);
 static_assert(motorSupplyMv >= 6000 && motorSupplyMv <= 8400, "VM 6.0-8.4 V only");
 static_assert(steerFloorPWM > 0 && steerFloorPWM <= minFollowPWM && motorRunPWM <= trialWheelTarget,

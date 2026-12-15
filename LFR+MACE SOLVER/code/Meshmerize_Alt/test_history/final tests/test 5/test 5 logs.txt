@@ -1,0 +1,14 @@
+[PC] Connecting over BLE GATT (0xFFE0) to BLE: HC-05 (37D88A469DA6)...
+[PC] BLE GATT handle ready (RX=0xFFE1, TX=0xFFE1); enabling notifications...
+[PC] BLE GATT connected & RX notifications active (RX=0xFFE1, TX=0xFFE1)
+[TX 0xFFE1] t
+Telemetry ON
+Run: dry from START [ALT-1000]
+Map resynchronised
+J cm=186 exits=0 move=2
+Turn timeout move=2 ms=1402 mask=0 spin=R seen=0
+Start blocked: centre A3/A4
+Line L->R 00001110 error 42 CHECK alignment
+Start blocked: centre A3/A4
+Line L->R 00001110 error 43 CHECK alignment
+Run: dry from START [ALT-1000]
