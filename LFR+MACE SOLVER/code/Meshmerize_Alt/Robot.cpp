@@ -441,7 +441,7 @@ void startRun(uint32_t now) {
   follow(now);
   // Give both wheels the same first command after the start checks.
   // Test 12: the dry run launches at 170 (245 on 8 V shot it off the line).
-  const int launch=replay ? forwardStartPWM : trialExitPWM;
+  const int launch=trialExitPWM;  // test 14: MAIN too
   drive(launch,launch);
 }
 void releaseButton(uint32_t now, uint32_t duration) {
@@ -758,7 +758,7 @@ constexpr uint16_t pulseMs=replacement ? 150 : 900;
 void startReversePair(bool right, unsigned age) {
   if (age<staggerMs) drive(right ? 0 : -staggerPWM, right ? -staggerPWM : 0);
   else {
-    int sp=age<staggerMs+startPulseMs ? (replay ? startPWM : deadEndKickPWM) :
+    int sp=age<staggerMs+startPulseMs ? deadEndKickPWM :
            age<deadEndKickMs ? deadEndKickPWM : pivotPWM;
     if (!right) sp=-sp;
     drive(sp,-sp);
@@ -1018,7 +1018,7 @@ void tick(uint32_t now, uint32_t elapsed) {
     // Re-read the settled bar before accelerating. If the stripe drifted
     // during the pause, fall through to steering instead of a blind kick.
     if (startLine(r.mask) && abs(r.error)<=22) {
-      const int kick=replay ? startPWM : trialExitPWM;
+      const int kick=trialExitPWM;  // test 14: MAIN too
       drive(kick,kick);
       return;
     }
@@ -1084,7 +1084,7 @@ void tick(uint32_t now, uint32_t elapsed) {
         // Begin the breakaway pulse after the stationary brake.
         // Boost only while bare floor remains so slow turns finish before timeout.
         if (age<(replay ? startPulseMs : trialPivotPulseMs))
-          magnitude=replay ? startPWM : deadEndKickPWM;
+          magnitude=deadEndKickPWM;  // test 14: MAIN too
         else if (!r.mask && ((age>=quarterAssistMs && age<quarterAssistMs+startPulseMs) ||
                              (!replay && age>=quarterMaxMs && age<quarterMaxMs+startPulseMs)))
           magnitude=deadEndKickPWM;
@@ -1600,13 +1600,11 @@ void tick(uint32_t now, uint32_t elapsed) {
         int steer=previousError>0 ? bias : -bias;
         drive(probePWM+steer,probePWM-steer);
       } else if (blank<lineRecoveryMs+lineSearchMs) {
-        // Test 13: search slowly in the dry run so a thin line is not swept past.
-        const int look=replay ? pivotPWM : recenterPWM;
-        int sp=previousError>0 ? look : -look;
+        int sp=previousError>0 ? pivotPWM : -pivotPWM;
         drive(sp,-sp);
-      } else if (blank<lineRecoveryMs+lineSearchMs+(replacement ? 550 : 350)) {
+      } else if (blank<lineRecoveryMs+lineSearchMs+350) {
         // One bounded sweep back in case the first search overshot the tape.
-        const int searchPWM=replacement ? (replay ? pivotPWM : recenterPWM) : probePWM;
+        const int searchPWM=replacement ? pivotPWM : probePWM;
         const int sp=previousError>0 ? -searchPWM : searchPWM;
         drive(sp,-sp);
       } else fail(LostSide);
@@ -1666,18 +1664,17 @@ void tick(uint32_t now, uint32_t elapsed) {
   previousError=r.error;
   if (replacement && (relaunching ? age<(replay ? exitPulseMs : trialExitPulseMs) : now-startedAt<startPulseMs) &&
       startLine(r.mask) && abs(r.error)<=22) {
-    const int kick = relaunching ? (replay ? startPWM : trialExitPWM) : (replay ? forwardStartPWM : trialExitPWM);
+    const int kick = trialExitPWM;  // test 14: dry and MAIN share the proven kick
     // Test 9: a blind straight kick carried any leftover turn angle off the
     // line. The dry-run restart kick now steers.
-    if (relaunching && !replay) steer(kick,correction);
-    else drive(kick,kick);
+    steer(kick,correction);
   } else if (now-startedAt<launchStraightMs && startLine(r.mask)) drive(launchPWM,launchPWM);
   else {
     // After a pivot, hold the inside wheel for a short correction if
     // momentum has carried the stripe off centre. Rolling both wheels
     // forward here can hide the next branch on a short leg.
     if (replacement && relaunching && age<220 && !center && (left!=right)) {
-      const int rc=replay ? pivotPWM : recenterPWM;
+      const int rc=recenterPWM;
       drive(left ? 0 : rc,left ? rc : 0);
       return;
     }

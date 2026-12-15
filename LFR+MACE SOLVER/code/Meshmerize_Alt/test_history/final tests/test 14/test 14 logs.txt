@@ -1,0 +1,50 @@
+[PC] Connecting over BLE GATT (0xFFE0) to BLE: HC-05 (37D88A469DA6)...
+[PC] BLE GATT handle ready (RX=0xFFE1, TX=0xFFE1); enabling notifications...
+[PC] BLE GATT connected & RX notifications active (RX=0xFFE1, TX=0xFFE1)
+[TX 0xFFE1] t
+Telemetry ON
+Run: dry from START [ALT-1000]
+J cm=38 exits=10 move=3
+P ms=584
+J cm=39 exits=8 move=3
+P ms=595
+J cm=41 exits=10 move=3
+Turn timeout move=3 ms=562 mask=128
+Run: dry from START [ALT-1000]
+J cm=59 exits=9 move=3
+P ms=679
+J cm=102 exits=0 move=2
+P ms=693
+J cm=42 exits=10 move=3
+P ms=311
+Map resynchronised
+J cm=11 exits=0 move=2
+P ms=617
+Map resynchronised
+J cm=48 exits=0 move=2
+P ms=735
+Map resynchronised
+J cm=45 exits=11 move=3
+P ms=338
+Stopped by button
+[TX 0xFFE1] l
+Saved run log (19 events): [ALT-1000]
+J cm=44 exits=2 move=1
+P turn=1 ms=326
+J cm=59 exits=9 move=3
+P turn=3 ms=679
+LineSearch dir=- err=75 cm=49
+J cm=102 exits=0 move=2
+P turn=2 ms=693
+J cm=42 exits=10 move=3
+P turn=3 ms=311
+Resync cm=11 exits=0
+J cm=11 exits=0 move=2
+P turn=2 ms=617
+Resync cm=48 exits=0
+J cm=48 exits=0 move=2
+P turn=2 ms=735
+Resync cm=45 exits=11
+J cm=45 exits=11 move=3
+P turn=3 ms=338
+Stop code=1 cm=5
