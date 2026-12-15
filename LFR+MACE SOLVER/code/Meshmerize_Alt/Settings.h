@@ -159,12 +159,15 @@ static_assert(!replacement || (blankSweepMs>=quarterMaxMs &&
               blankSweepMs<=quarterMaxMs+quarterGraceMs &&
               quarterMaxMs+trialQuarterGraceMs+centreGraceMs<backMaxMs),
               "Bound the blind sweep before the final centre grace");
-constexpr int deadEndKickPWM = 220, staggerPWM = 230;
+// Test 11: U-turns started at 230/235/220 for 165 ms; on 8 V that spun past
+// the returning line. Softer start, and the dry run skips the 235 pulse.
+constexpr int deadEndKickPWM = 185, staggerPWM = 195;
+constexpr int recenterPWM = 135; // test 11: one-wheel straighten after a dry turn (was pivotPWM)
 static_assert(!replacement || (deadEndKickMs < backMinMs && backMinMs < backEaseMs &&
               backEaseMs < backRestoreMs && backRestoreMs < backMaxMs && backEasePWM < pivotPWM && deadEndKickPWM <= maxPWM &&
               staggerPWM <= maxPWM), "Check dead-end turn limits");
 // Allow enough time for loaded wheels to swing an outer tip back to centre.
-constexpr unsigned probeRecenterMs = 145, probeCentreGraceMs = 85;
+constexpr unsigned probeRecenterMs = 255, probeCentreGraceMs = 85; // test 11: 145 gave up at 146 ms
 static_assert(probeRecenterMs + probeCentreGraceMs < backMinMs, "Bound junction correction");
 // Arrest residual spin before accelerating off a newly acquired stripe.
 // The blank interval starts only once the wheels are driven forward again.

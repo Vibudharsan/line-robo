@@ -14,7 +14,7 @@
 // TRIAL brakes 50 ms on edge detection, then advances toward the axle
 // at 118 (122 on a full bar). At normal junctions the first 100 ms of
 // the 205 ms brake checks straight. Hold 140 ms after locking the line.
-// Trial 90-degree pivot starts at 220 for 70 ms, then 160 with blind
+// Trial 90-degree pivot starts at 185 for 70 ms, then 160 with blind
 // assist if bare floor persists, easing on incoming inner tips.
 // U-turns ease to 145 at 390 ms and 135 on tape in the capture window.
 // A late return restores 160 at 780 ms. Both centre tips must lock.

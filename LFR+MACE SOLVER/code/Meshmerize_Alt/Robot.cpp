@@ -752,7 +752,7 @@ constexpr uint16_t pulseMs=replacement ? 150 : 900;
 void startReversePair(bool right, unsigned age) {
   if (age<staggerMs) drive(right ? 0 : -staggerPWM, right ? -staggerPWM : 0);
   else {
-    int sp=age<staggerMs+startPulseMs ? startPWM :
+    int sp=age<staggerMs+startPulseMs ? (replay ? startPWM : deadEndKickPWM) :
            age<deadEndKickMs ? deadEndKickPWM : pivotPWM;
     if (!right) sp=-sp;
     drive(sp,-sp);
@@ -1663,7 +1663,8 @@ void tick(uint32_t now, uint32_t elapsed) {
     // momentum has carried the stripe off centre. Rolling both wheels
     // forward here can hide the next branch on a short leg.
     if (replacement && relaunching && age<220 && !center && (left!=right)) {
-      drive(left ? 0 : pivotPWM,left ? pivotPWM : 0);
+      const int rc=replay ? pivotPWM : recenterPWM;
+      drive(left ? 0 : rc,left ? rc : 0);
       return;
     }
     if (replacement && replay && relaunching && age<launchStraightMs) base=launchPWM;
