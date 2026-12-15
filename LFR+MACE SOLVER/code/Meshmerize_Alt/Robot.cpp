@@ -165,7 +165,19 @@ bool loadedTrial() { return replacement && !replay; }
 // manoeuvres (turns, recovery and practice back-off) may request reverse.
 void steer(int base, int correction) {
   const int ceiling = replacement && !replay ? startPWM : maxPWM;
-  const int limit=min(base-steerFloorPWM,(ceiling-steerFloorPWM)/2);
+  if (replacement) {
+    // Test 7: keep the inside wheel turning. Lift both wheels if needed,
+    // so the wheel difference stays exactly 2 x correction.
+    const int lim=replay ? replaySteerLimitPWM : steerLimitPWM;
+    correction=constrain(correction,-lim,lim);
+    base=max(base,motorRunPWM+abs(correction));
+    base=min(base,ceiling-abs(correction));
+    fullSupply=replay && state==Follow;
+    drive(base+correction,base-correction);
+    fullSupply=false;
+    return;
+  }
+  const int limit=min(base-minFollowPWM,(ceiling-minFollowPWM)/2);
   correction=constrain(correction,-limit,limit);
   // Final Test 2. Keep the mean duty fixed through steering corrections.
   // Raising both wheels here was driving the robot off the tape at 135/235.
@@ -264,7 +276,7 @@ const __FlashStringHelper *stopMessage(uint8_t code) {
     case MissingExit: return F("Stored exit missing");
     case MapLost: return F("Map lost after finish");
     case StorageFull: return F("No route storage");
-    case BadStart: return F("Start blocked: centre A3/A4");
+    case BadStart: return F("Start blocked: no centre sensor on line");
     case BackTimeout: return F("Back-off timeout");
     case TurnTimeout: return F("Turn timeout");
     case EarlyGoal: return F("Finish before end of route");
@@ -714,11 +726,16 @@ bool startLine(uint8_t mask) {
   // Centre pair A3/A4, with the two outer sensors on each side off the tape.
   return (replacement ? (mask & 0x18)==0x18 : (mask & 0x18)!=0) && !(mask & 0xc3);
 }
+// Test 7: any of the four centre sensors on the line, outer pairs clear.
+// Off-centre starts steer in; the straight launch kick still needs centre.
+bool startable(uint8_t mask) {
+  return replacement ? (mask & 0x3c) && !(mask & 0xc3) : startLine(mask);
+}
 void reportLine(Reading r) {
   Serial.print(F("Line L->R "));
   for (uint8_t i=0;i<8;++i) Serial.print((r.mask & (1U<<i)) ? '1' : '0');
   Serial.print(F(" error ")); Serial.print(r.error);
-  Serial.println(startLine(r.mask) ? F(" READY") : F(" CHECK alignment"));
+  Serial.println(startable(r.mask) ? F(" READY") : F(" CHECK alignment"));
 }
 
 // Stationary Serial Monitor setup. Each pulse needs its own command. A and B
@@ -849,7 +866,7 @@ void checkStart(uint32_t now) {
   // Sample during the existing hand-clear delay. Reserve time for slower loops.
   if (age+40 < delayMs) return;
   Reading r=sense(true);
-  if (!startLine(r.mask)) startLineCount=0;
+  if (!startable(r.mask)) startLineCount=0;
   else if (startLineCount<startLineSamples) ++startLineCount;
   if (age<delayMs) return;
   if (startLineCount<startLineSamples) {

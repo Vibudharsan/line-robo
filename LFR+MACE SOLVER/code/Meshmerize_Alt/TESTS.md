@@ -41,6 +41,7 @@ mapping below.
 | test 4 | Dec 15 build, buck removed. Robot never moved, no motor sound in video, yet the log counted 105 cm and a 621 ms U-turn, then the HC-05 lost power. Motors got no power: wiring, not code. |
 | test 5 | Wheels spin and scream when lifted, no motion on the ground. Logged 186 cm "driven" in place, then a U-turn timed out at 1402 ms without turning at all (seen=0). That build scaled every command to 6 V strength (pin PWM x0.75). Scaling removed after this test (`motorSupplyMv` 6000). Start blocked twice: robot placed off-centre (00001110). |
 | test 6 | No scaling (full 2S). Moved: 29 cm, right turn locked in 401 ms. Then could not restart off the junction: 233 cm "driven" in place, stopped with Junction still covered (code 13, mask 191). Still screams on turns/kicks. Next build: mapping 125/128 (~400-500 RPM, user request), restart kick 35 -> 80 ms. |
+| test 7 | 125/128 mapping build. 16 junctions, longest 1000 RPM run so far; stopped with Junction still covered after a 658 ms right turn. Start blocked 4x on near-centred placements (00001100, 00001000). Zig-zag line following, rough over-shooting turns, map loops / reset at #1. Causes: strict start gate; inside wheel snapping between 120 and brake (on/off steering); gains and pivot 195 tuned at 6 V, now 8 V. |
 
 ## What the tests show
 
@@ -58,7 +59,10 @@ mapping below.
 
 * Stall zone: wheel commands between 0 and `motorRunPWM` (120) become 120, or
   a short brake if under 90. A wheel now either turns or is held, never buzzing.
-* Steering may brake the inside wheel (`steerFloorPWM` 60), so a slower dry run keeps full steering.
+* Steering: after test 7 the inside wheel never drops below 120. Both wheels are lifted instead,
+  so wheel difference = 2 x correction (max 45 dry, 70 replay). Dry gains 82/2400 -> 66/1900.
+* Start (test 7): any of the 4 centre sensors on the line, outer pairs clear. `p` uses the same rule.
+* Pivot 195 -> 175 (test 7, 8 V pack). Short kicks stay 220-235.
 * Dry run slower: follow 145 -> 135 -> 125 (test 6), probe/mapping 155 -> 140 -> 128. Turn creep 135 -> 125.
   Restart kick 35 -> 80 ms (trial) and 50 -> 80 ms (replay). Pivot torque unchanged.
 * Replay faster: base 185 -> 200, mapped straights 245 -> 255 (`maxPWM` 255).

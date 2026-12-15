@@ -1,0 +1,72 @@
+[PC] Not connected (cannot send 't')
+[PC] Connecting over BLE GATT (0xFFE0) to BLE: HC-05 (37D88A469DA6)...
+[PC] BLE GATT handle ready (RX=0xFFE1, TX=0xFFE1); enabling notifications...
+[PC] BLE GATT connected & RX notifications active (RX=0xFFE1, TX=0xFFE1)
+[TX 0xFFE1] t
+Telemetry ON
+[TX 0xFFE1] p
+Line L->R 00000100 error 43 CHECK alignment
+Start blocked: centre A3/A4
+Line L->R 00001100 error 23 CHECK alignment
+Start blocked: centre A3/A4
+Line L->R 00001100 error 23 CHECK alignment
+Start blocked: centre A3/A4
+Line L->R 00001100 error 33 CHECK alignment
+Start blocked: centre A3/A4
+Line L->R 00001000 error 19 CHECK alignment
+Run: dry from START [ALT-1000]
+J cm=22 exits=10 move=3
+P ms=501
+J cm=26 exits=0 move=2
+P ms=563
+Map resynchronised
+J cm=24 exits=2 move=1
+P ms=392
+J cm=29 exits=8 move=3
+P ms=350
+J cm=27 exits=10 move=3
+P ms=418
+J cm=43 exits=11 move=3
+P ms=455
+J cm=11 exits=10 move=3
+P ms=308
+J cm=42 exits=3 move=0
+J cm=36 exits=10 move=3
+P ms=502
+J cm=11 exits=10 move=3
+P ms=245
+J cm=51 exits=9 move=0
+J cm=36 exits=11 move=0
+J cm=26 exits=10 move=3
+P ms=436
+[TX 0xFFE1] l
+Saved run log (29 events): [ALT-1000]
+J cm=22 exits=10 move=3
+P turn=3 ms=501
+J cm=26 exits=0 move=2
+P turn=2 ms=563
+Resync cm=24 exits=2
+J cm=24 exits=2 move=1
+P turn=1 ms=392
+J cm=29 exits=8 move=3
+P turn=3 ms=350
+J cm=27 exits=10 move=3
+P turn=3 ms=418
+J cm=43 exits=11 move=3
+P turn=3 ms=455
+J cm=11 exits=10 move=3
+P turn=3 ms=308
+J cm=42 exits=3 move=0
+J cm=36 exits=10 move=3
+P turn=3 ms=502
+J cm=11 exits=10 move=3
+P turn=3 ms=245
+J cm=51 exits=9 move=0
+J cm=36 exits=11 move=0
+J cm=26 exits=10 move=3
+P turn=3 ms=436
+J cm=15 exits=10 move=3
+P turn=3 ms=364
+J cm=24 exits=10 move=1
+P turn=1 ms=658
+Stop code=13 cm=22

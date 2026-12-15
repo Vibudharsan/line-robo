@@ -40,7 +40,8 @@ constexpr int trialWheelTarget = 125; // creep on incoming tips
 constexpr int learnPWM = replacement ? trialFollowPWM : 135, learnStraightPWM = replacement ? trialFollowPWM : 150;
 // Without valid leg distances, keep replay at base duty.
 constexpr int replayPWM = replacement ? 200 : 185, replayStraightPWM = replacement ? replayPWM : 245;
-constexpr int probePWM = replacement ? mappingPWM : 130, pivotPWM = replacement ? 195 : 170;
+// Test 7: 195 was tuned at 6 V; on the 8 V pack turns overshoot. Short kicks keep 220-235.
+constexpr int probePWM = replacement ? mappingPWM : 130, pivotPWM = replacement ? 175 : 170;
 constexpr int parkPWM = replacement ? mappingPWM : 160, maxPWM = 255;
 static_assert(benchPWM <= maxPWM && forwardStartPWM <= maxPWM && maxPWM <= 255, "Invalid drive range");
 
@@ -61,7 +62,8 @@ constexpr bool fastAdcPrescaler = true;                 // 500 kHz ADC clock on 
 constexpr bool useShortBrake = true;                    // TB6612 active brake (IN1=IN2=HIGH) on zero drive
 constexpr int minContrast = 25;                         // minimum white/black ADC span per sensor
 constexpr uint8_t lineOn = 145, lineOff = 120;          // black floor = 0, white line = 255
-constexpr int proportionalPWM = replacement ? 82 : 95, derivativePWMms = replacement ? 2400 : 560;          // dry run
+// Test 7: 8 V battery makes each PWM step ~1/3 stronger than the 6 V tuning. Dry gains -20%.
+constexpr int proportionalPWM = replacement ? 66 : 95, derivativePWMms = replacement ? 1900 : 560;          // dry run
 constexpr int replayProportionalPWM = replacement ? 90 : 95, replayDerivativePWMms = replacement ? 2650 : 560; // replay: tune separately
 constexpr uint8_t valueFloor = 20;                      // ignore faint reflections in the line position
 constexpr uint8_t straightMissTicks = 3;                // a spike and its rebound both read unsteady
@@ -72,9 +74,10 @@ constexpr int minFollowPWM = replacement ? 105 : 80;    // keep both wheels movi
 // brake (below that). Requests at or above motorRunPWM are unchanged.
 // Measure on the floor: lowest PWM that keeps a rolling wheel turning.
 constexpr int motorRunPWM = replacement ? 120 : 0;
-// Line following may pull the inside wheel down to this (it then brakes),
-// so a slow dry run still has full steering authority.
-constexpr int steerFloorPWM = replacement ? 60 : minFollowPWM;
+// Test 7: braking the inside wheel made steering on/off (flicker, zig-zag).
+// Now the inside wheel never drops below motorRunPWM: both wheels are lifted
+// instead, keeping the wheel difference (2 x correction) smooth.
+constexpr int steerLimitPWM = 45, replaySteerLimitPWM = 70; // max correction per wheel
 // Motor rail (Dec 15, final test 4): the buck is gone, VM is the 2S pack
 // directly (7.4-8.4 V). All timings were tuned at 6 V, so every command is
 // scaled by 6000/motorSupplyMv to keep the dry run, turns, probing and
@@ -84,7 +87,7 @@ constexpr int steerFloorPWM = replacement ? 60 : minFollowPWM;
 constexpr uint16_t motorSupplyMv = 6000;  // test 5: no scaling, full battery everywhere (user: motors tolerate 2S)
 constexpr uint16_t supplyScale = uint16_t(256UL*6000/motorSupplyMv);
 static_assert(motorSupplyMv >= 6000 && motorSupplyMv <= 8400, "VM 6.0-8.4 V only");
-static_assert(steerFloorPWM > 0 && steerFloorPWM <= minFollowPWM && motorRunPWM <= trialWheelTarget,
+static_assert(motorRunPWM <= trialWheelTarget && motorRunPWM+2*steerLimitPWM <= startPWM,
               "Check stall-zone settings");
 static_assert(minFollowPWM <= trialWheelTarget && trialWheelTarget <= reducedTrialPWM &&
               reducedTrialPWM <= trialFollowPWM, "Check loaded trial duties");

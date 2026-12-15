@@ -14,10 +14,10 @@
 // TRIAL brakes 28 ms on edge detection, then advances toward the axle
 // at 125 (128 on a full bar). At normal junctions the first 100 ms of
 // the 205 ms brake checks straight. Hold 95 ms after locking the line.
-// Trial 90-degree pivot starts at 220 for 70 ms, then 195 with blind
+// Trial 90-degree pivot starts at 220 for 70 ms, then 175 with blind
 // assist if bare floor persists, easing on incoming inner tips.
 // U-turns ease to 160 at 390 ms and 135 on tape in the capture window.
-// A late return restores 195 at 780 ms. Both centre tips must lock.
+// A late return restores 175 at 780 ms. Both centre tips must lock.
 // A dead-end return gets up to 1400 ms of rotation in TRIAL, 1200 in replay.
 // D3 open: trial 125 (128 probing). Replay 155 near mapped turns, 200 base, up to 255 on mapped straights.
 // D3 grounded: steady trial 125, SAFE replay 128-165. Initial kick still applies.
@@ -34,7 +34,7 @@
 // One blink = white sample, two blinks = black sample. Use the goal for full coverage.
 // For an existing calibration, hold D2 for 3 seconds and release to recalibrate.
 // Move the white strip from left to right. The 1s should move the same way.
-// New motors require BOTH centre sensors on tape at launch. Check with p.
+// Start needs any of the 4 centre sensors on the line, outer pairs clear. Check with p.
 // Centred example: Line L->R 00011000 error 0 READY
 //
 // Hold D2 for 5 seconds and release to clear the ALT route and calibration.
