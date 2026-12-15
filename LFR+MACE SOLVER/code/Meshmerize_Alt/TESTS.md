@@ -42,6 +42,7 @@ mapping below.
 | test 5 | Wheels spin and scream when lifted, no motion on the ground. Logged 186 cm "driven" in place, then a U-turn timed out at 1402 ms without turning at all (seen=0). That build scaled every command to 6 V strength (pin PWM x0.75). Scaling removed after this test (`motorSupplyMv` 6000). Start blocked twice: robot placed off-centre (00001110). |
 | test 6 | No scaling (full 2S). Moved: 29 cm, right turn locked in 401 ms. Then could not restart off the junction: 233 cm "driven" in place, stopped with Junction still covered (code 13, mask 191). Still screams on turns/kicks. Next build: mapping 125/128 (~400-500 RPM, user request), restart kick 35 -> 80 ms. |
 | test 7 | 125/128 mapping build. 16 junctions, longest 1000 RPM run so far; stopped with Junction still covered after a 658 ms right turn. Start blocked 4x on near-centred placements (00001100, 00001000). Zig-zag line following, rough over-shooting turns, map loops / reset at #1. Causes: strict start gate; inside wheel snapping between 120 and brake (on/off steering); gains and pivot 195 tuned at 6 V, now 8 V. |
+| test 8 | Smooth-steering build. 18 junctions, wobble much smaller. Overshoots every crossing then backs up; map loops, MAP RESET at #6; HC-05 lost link at the end. Cause: distance model (dutyMsPerCm 2700, deadband 75) measured on the 6 V buck; on ~8 V the junction creep ran 413 ms instead of ~228 ms (~6 cm past) and legs read ~45% short. Fixed: 2025 / 56. Dry restart kick 190 -> 170. |
 
 ## What the tests show
 
@@ -69,6 +70,16 @@ mapping below.
   D3 jumper to GND still gives SAFE replay (140-165).
 * `motorSupplyMv`: 8000 for test 5 (commands scaled to 6 V strength), back to 6000
   (no scaling) after test 5. The robot could not move on the ground with scaling.
+
+## Lessons from the reference 7-sensor bot (Downloads/Meshmerize.zip, Dec 16)
+
+* Dry run is slow on purpose (100 PWM on a 5 V rail, ~2 V); only junction reads matter.
+* Ramps speed up after turns/start instead of kicking; slows when off-centre.
+* Junction creep (`j`, 130 ms) is tuned first: everything else depends on the wheels
+  ending up on the crossing. Here that creep is computed from dutyMsPerCm, so the
+  speed model must match the supply voltage.
+* Pivots are closed-loop on the centre sensor and moderate (150 on 5 V) so a thin
+  line is not swept past between reads.
 
 ## For the next runs
 

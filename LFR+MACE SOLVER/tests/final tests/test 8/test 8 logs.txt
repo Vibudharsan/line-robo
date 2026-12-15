@@ -1,0 +1,45 @@
+[PC] Connecting over BLE GATT (0xFFE0) to BLE: HC-05 (37D88A469DA6)...
+[PC] BLE GATT handle ready (RX=0xFFE1, TX=0xFFE1); enabling notifications...
+[PC] BLE GATT connected & RX notifications active (RX=0xFFE1, TX=0xFFE1)
+Calibration saved
+[TX 0xFFE1] t
+Telemetry ON
+Run: dry from START [ALT-1000]
+J cm=22 exits=2 move=1
+P ms=431
+J cm=30 exits=8 move=3
+P ms=493
+J cm=31 exits=9 move=3
+P ms=578
+P ms=363
+J cm=34 exits=10 move=3
+P ms=526
+J cm=35 exits=10 move=3
+P ms=502
+J cm=45 exits=10 move=3
+P ms=514
+J cm=14 exits=10 move=1
+P ms=343
+J cm=29 exits=0 move=2
+P ms=656
+J cm=34 exits=11 move=1
+P ms=437
+Map resynchronised
+J cm=44 exits=9 move=3
+P ms=528
+J cm=52 exits=10 move=3
+P ms=624
+J cm=18 exits=11 move=3
+P ms=418
+J cm=45 exits=2 move=1
+P ms=456
+J cm=8 exits=10 move=3
+P ms=252
+J cm=34 exits=2 move=1
+P ms=516
+J cm=8 exits=10 move=3
+P ms=335
+J cm=34 exits=8 move=3
+P ms=500
+[TX 0xFFE1] l
+[PC Write Error] BLE GATT write failed (0x80070079) - is HC-05 powered on?

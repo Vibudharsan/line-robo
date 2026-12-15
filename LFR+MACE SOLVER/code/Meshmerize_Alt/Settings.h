@@ -32,7 +32,7 @@ constexpr unsigned startPulseMs = 85, exitPulseMs = 80, trialExitPulseMs = 80;
 // First stop the drive on confirmed edge detection. Resume at crawl
 // duty to bring the axle under the junction, then brake again to read it.
 constexpr unsigned edgeBrakeMs = 28;
-constexpr int trialExitPWM = 190;
+constexpr int trialExitPWM = 170;  // test 8: dry restart kick, 190 overpushed on the 8 V pack
 // Test 6 (user): map at ~400-500 RPM, i.e. ~49-50% duty on the 2S pack.
 // Turns and start kicks keep their torque: lower and the robot cannot move.
 constexpr int trialFollowPWM = 125, reducedTrialPWM = 125, mappingPWM = 128;
@@ -96,8 +96,13 @@ static_assert(minFollowPWM > 0 && minFollowPWM <= learnPWM && minFollowPWM <= re
 
 // Initial floor estimate only. At 155 PWM assume ~30 cm/s, then refine
 // the axle arrival on each clean 30 mm crossing. No wheel encoders.
-constexpr uint16_t dutyMsPerCm = replacement ? 2700 : 13500;
-constexpr uint8_t motorDeadbandPWM = replacement ? 75 : 0;
+// Test 8: the 2700 / 75 model was measured on the 6 V buck. On the 2S pack
+// (~8 V) each PWM step drives ~8/6 faster, so the junction creep ran ~413 ms
+// instead of ~228 ms at 128 (axle ~6 cm past the crossing, then backing up)
+// and every mapped leg read ~45% short (loops, map resets). Same model in
+// 8 V PWM units: 2700*6/8 and 75*6/8. All crossing/creep timings derive from it.
+constexpr uint16_t dutyMsPerCm = replacement ? 2025 : 13500;
+constexpr uint8_t motorDeadbandPWM = replacement ? 56 : 0;
 constexpr uint8_t sensorLeadMm = 66, lineWidthMm = 30;
 constexpr uint16_t probeDuty = probePWM-motorDeadbandPWM;
 constexpr unsigned probeMs = (uint32_t(sensorLeadMm+lineWidthMm/2)*dutyMsPerCm+5*probeDuty)/(10*probeDuty);
