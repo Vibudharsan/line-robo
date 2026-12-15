@@ -1,0 +1,29 @@
+[PC] Connecting over BLE GATT (0xFFE0) to BLE: HC-05 (37D88A469DA6)...
+[PC] BLE GATT handle ready (RX=0xFFE1, TX=0xFFE1); enabling notifications...
+[PC] Waiting for HC-05 BLE link (0x80070079 - power on robot & keep close)...
+[PC] BLE GATT connected & RX notifications active (RX=0xFFE1, TX=0xFFE1)
+[TX 0xFFE1] t
+Telemetry ON
+Run: dry from START [ALT-1000]
+J cm=32 exits=2 move=1
+P ms=453
+J cm=77 exits=8 move=3
+P ms=550
+J cm=71 exits=10 move=3
+P ms=469
+G cm=75
+Mapped route
+MAIN: saved route, decisions=3
+Dry attempt ms: 9631
+Plan B32D77D71G68#2209
+Untouched RAM bytes: 107
+[TX 0xFFE1] l
+Saved run log (8 events): [ALT-1000]
+J cm=32 exits=2 move=1
+P turn=1 ms=453
+LineSearch dir=- err=108 cm=45
+J cm=77 exits=8 move=3
+P turn=3 ms=550
+J cm=71 exits=10 move=3
+P turn=3 ms=469
+G cm=75

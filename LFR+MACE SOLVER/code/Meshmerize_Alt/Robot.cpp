@@ -60,6 +60,9 @@ uint32_t probeSpinAt;
 int8_t driftSide;
 bool edgeLost, edgeReturned;
 bool liveTelemetry = false;
+uint32_t stillSince;
+int stillErr;
+uint8_t stillMask;
 int16_t cmdLeft, cmdRight;
 int previousError, lastA, lastB;
 uint32_t softRevUntil, lastTelemAt;
@@ -266,7 +269,7 @@ void dumpRunLog() {
 constexpr uint8_t runInProgress=0xB7;
 enum StopCode : uint8_t {
   ButtonStop=1, UnexpectedNode=2, MissingExit=3, MapLost=4, StorageFull=5, BadStart=6,
-  BackTimeout=8, TurnTimeout=9, EarlyGoal=10, LostStart=11, LostSide=12, BarBlocked=13, NoSavedRoute=20,
+  BackTimeout=8, TurnTimeout=9, EarlyGoal=10, LostStart=11, LostSide=12, BarBlocked=13, Stuck=14, NoSavedRoute=20,
   SaveFailed=21
 };
 const __FlashStringHelper *stopMessage(uint8_t code) {
@@ -283,6 +286,7 @@ const __FlashStringHelper *stopMessage(uint8_t code) {
     case LostStart: return F("Start line lost");
     case LostSide: return F("Line lost off side");
     case BarBlocked: return F("Junction still covered");
+    case Stuck: return F("Stuck: driven but not moving");
     case NoSavedRoute: return F("No valid saved route");
     case SaveFailed: return F("Route save failed. TRIAL only");
     default: return F("none");
@@ -436,7 +440,9 @@ void startRun(uint32_t now) {
   digitalWrite(red,LOW);
   follow(now);
   // Give both wheels the same first command after the start checks.
-  drive(forwardStartPWM,forwardStartPWM);
+  // Test 12: the dry run launches at 170 (245 on 8 V shot it off the line).
+  const int launch=replay ? forwardStartPWM : trialExitPWM;
+  drive(launch,launch);
 }
 void releaseButton(uint32_t now, uint32_t duration) {
   startLineCount=0;
@@ -901,6 +907,12 @@ void tick(uint32_t now, uint32_t elapsed) {
     else { legDutyMs+=int32_t(elapsed)*effectiveDuty; if (legDutyMs>limit) legDutyMs=limit; }
   }
   Reading r=sense();
+  // Test 12: wheels driven but the array sees the same picture for stuckMs.
+  // Without encoders the leg would grow to 255 cm and fake a dead end.
+  if (replacement && state==Follow && forwardDuty) {
+    if (r.mask!=stillMask || abs(r.error-stillErr)>2) { stillMask=r.mask; stillErr=r.error; stillSince=now; }
+    else if (now-stillSince>=stuckMs) { fail(Stuck); return; }
+  } else stillSince=now;
   bool center=r.mask & 0x18;
   bool left=(r.mask & 0x03)==0x03, right=(r.mask & 0xc0)==0xc0;
   const bool broad = r.mask==0xff;
@@ -1652,7 +1664,7 @@ void tick(uint32_t now, uint32_t elapsed) {
   previousError=r.error;
   if (replacement && (relaunching ? age<(replay ? exitPulseMs : trialExitPulseMs) : now-startedAt<startPulseMs) &&
       startLine(r.mask) && abs(r.error)<=22) {
-    const int kick = relaunching ? (replay ? startPWM : trialExitPWM) : forwardStartPWM;
+    const int kick = relaunching ? (replay ? startPWM : trialExitPWM) : (replay ? forwardStartPWM : trialExitPWM);
     // Test 9: a blind straight kick carried any leftover turn angle off the
     // line. The dry-run restart kick now steers.
     if (relaunching && !replay) steer(kick,correction);

@@ -10,7 +10,7 @@
 // Within 10 s send ONE command: f forward or u left pivot. D2 or x cancels.
 // f uses PWM 245 for 85 ms then 185. u uses the dead-end stagger and pivot.
 // Each j test stops at 300 ms. It cannot check actual rotation or save a route.
-// D2 launch 245 up to 85 ms. TRIAL restarts at 190 up to 80 ms.
+// D2 launch 245 up to 85 ms in MAIN, 170 in TRIAL. TRIAL restarts at 190 up to 80 ms.
 // TRIAL brakes 50 ms on edge detection, then advances toward the axle
 // at 118 (122 on a full bar). At normal junctions the first 100 ms of
 // the 205 ms brake checks straight. Hold 140 ms after locking the line.
@@ -26,7 +26,8 @@
 // every PWM value is a fraction of the full battery.
 // Test history and what each run taught: TESTS.md in this folder.
 // Telemetry reports requested PWM before the 18 ms reversal limit.
-// Send l at rest for the saved log.
+// Send l at rest for the saved log. Stop code 14 = stuck (driven, sensors unchanged 3 s).
+// Use the visualizer's Save .txt: it keeps the @ telemetry lines the console hides.
 //
 // With motor power disconnected, open Serial Monitor at 9600 baud and send p.
 // The previous black-line ALT calibration and route are ignored.

@@ -155,6 +155,7 @@ constexpr unsigned staggerMs = 40, deadEndKickMs = 165, backEaseMs = 390;
 constexpr unsigned backRestoreMs = 780;
 constexpr int backEasePWM = 145;  // test 9: must stay below pivotPWM
 constexpr unsigned cornerRecoveryMs = 200;
+constexpr unsigned stuckMs = 3000; // test 12: same sensor picture while driven = stuck, stop (code 14)
 static_assert(!replacement || (blankSweepMs>=quarterMaxMs &&
               blankSweepMs<=quarterMaxMs+quarterGraceMs &&
               quarterMaxMs+trialQuarterGraceMs+centreGraceMs<backMaxMs),
