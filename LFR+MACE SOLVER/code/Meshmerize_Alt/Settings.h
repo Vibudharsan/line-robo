@@ -26,16 +26,17 @@ constexpr int launchPWM = replacement ? 170 : 120;
 // 6 V trial profile. Short starting pulses are separate from the PD limit.
 // No current or wheel-speed feedback. Verify the starts on the floor.
 constexpr int startPWM = replacement ? 235 : launchPWM;
-constexpr unsigned startPulseMs = 85, exitPulseMs = 50, trialExitPulseMs = 35;
+// Test 6: 35 ms could not restart a stopped robot on the ground. 80 ms kicks.
+constexpr unsigned startPulseMs = 85, exitPulseMs = 80, trialExitPulseMs = 80;
 // Final Test 2. Use one rolling speed for mapping, even during steering.
 // First stop the drive on confirmed edge detection. Resume at crawl
 // duty to bring the axle under the junction, then brake again to read it.
 constexpr unsigned edgeBrakeMs = 28;
 constexpr int trialExitPWM = 190;
-// Dec 15 slow dry run: ~15-20% less effective drive (PWM minus the 75
-// deadband) than final tests 1-3 (145/145/155). Pivots keep full torque.
-constexpr int trialFollowPWM = 135, reducedTrialPWM = 135, mappingPWM = 140;
-constexpr int trialWheelTarget = 135; // creep on incoming tips
+// Test 6 (user): map at ~400-500 RPM, i.e. ~49-50% duty on the 2S pack.
+// Turns and start kicks keep their torque: lower and the robot cannot move.
+constexpr int trialFollowPWM = 125, reducedTrialPWM = 125, mappingPWM = 128;
+constexpr int trialWheelTarget = 125; // creep on incoming tips
 constexpr int learnPWM = replacement ? trialFollowPWM : 135, learnStraightPWM = replacement ? trialFollowPWM : 150;
 // Without valid leg distances, keep replay at base duty.
 constexpr int replayPWM = replacement ? 200 : 185, replayStraightPWM = replacement ? replayPWM : 245;

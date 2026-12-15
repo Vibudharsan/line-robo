@@ -1,0 +1,19 @@
+[PC] Connecting over BLE GATT (0xFFE0) to BLE: HC-05 (37D88A469DA6)...
+[PC] BLE GATT handle ready (RX=0xFFE1, TX=0xFFE1); enabling notifications...
+[PC] BLE GATT connected & RX notifications active (RX=0xFFE1, TX=0xFFE1)
+[TX 0xFFE1] t
+Telemetry OFF
+[TX 0xFFE1] t
+Telemetry ON
+[TX 0xFFE1] p
+Line L->R 00001100 error 29 CHECK alignment
+[TX 0xFFE1] p
+Line L->R 00011100 error 22 READY
+Junction still covered mask=191
+[TX 0xFFE1] p
+Line L->R 11000000 error -92 CHECK alignment
+[TX 0xFFE1] l
+Saved run log (3 events): [ALT-1000]
+J cm=29 exits=2 move=1
+P turn=1 ms=401
+Stop code=13 cm=233
