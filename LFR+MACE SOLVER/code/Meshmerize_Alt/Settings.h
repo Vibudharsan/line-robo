@@ -74,11 +74,13 @@ constexpr int motorRunPWM = replacement ? 120 : 0;
 // Line following may pull the inside wheel down to this (it then brakes),
 // so a slow dry run still has full steering authority.
 constexpr int steerFloorPWM = replacement ? 60 : minFollowPWM;
-// Motor rail. 6000 = buck at 6.0 V on VM (current wiring, no scaling).
-// If VM is moved straight to the 2S pack, set 7400: every duty is scaled
-// by 6000/motorSupplyMv so the motors still see ~6 V average, but get the
-// battery's peak current instead of a sagging buck.
-constexpr uint16_t motorSupplyMv = 6000;
+// Motor rail (Dec 15, final test 4): the buck is gone, VM is the 2S pack
+// directly (7.4-8.4 V). All timings were tuned at 6 V, so every command is
+// scaled by 6000/motorSupplyMv to keep the dry run, turns, probing and
+// start kicks at their 6 V strength. Only MAIN line following (replay,
+// Follow state) gets the full battery: 255 there = the whole 2S pack.
+// Set 6000 if a working 6 V buck goes back on VM.
+constexpr uint16_t motorSupplyMv = 8000;
 constexpr uint16_t supplyScale = uint16_t(256UL*6000/motorSupplyMv);
 static_assert(motorSupplyMv >= 6000 && motorSupplyMv <= 8400, "VM 6.0-8.4 V only");
 static_assert(steerFloorPWM > 0 && steerFloorPWM <= minFollowPWM && motorRunPWM <= trialWheelTarget,
@@ -243,7 +245,8 @@ constexpr bool practiceExploreAfterFinish=false; // Bench builds only. Keep fals
 // whether leaving the box is allowed before using it.
 constexpr uint32_t dryBudgetMs = 150000UL;
 constexpr uint8_t learnCsPerCm = replacement ? 4 : 3, replayCsPerCm = 2;  // centiseconds/cm for explore & replay planning
-// Test 12 geometry for the host motion model. Sensor feedback ends turns.
+// Axle: 125 mm wheel outside-to-outside, 95 mm inside-to-inside, 43.5 mm wheels.
+// Planning model only (no encoders). Sensor feedback ends turns.
 constexpr uint16_t wheelOuterMm = 125, wheelInnerMm = 95;
 constexpr uint16_t pivotTrackTenthsMm = 5 * (wheelOuterMm + wheelInnerMm); // 110.0 mm
 constexpr uint8_t quarterTurnCs = 22, aboutTurnCs = 42; // added pivot/acquisition cost

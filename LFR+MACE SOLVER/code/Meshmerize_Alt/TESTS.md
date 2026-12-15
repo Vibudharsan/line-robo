@@ -4,7 +4,7 @@ Logs and bot maps are copied into `test_history/` (same folder names as
 `tests/`). Videos stay in `../../tests/...` (too large for the sketch folder).
 The Arduino IDE ignores this file and that folder when compiling.
 
-Robot: Nano + TB6612, 2S LiPo -> LM2596 buck at 6.0 V -> VM, N20 6 V "600-1000 RPM"
+Robot: Nano + TB6612, 2S LiPo -> VM directly (buck removed Dec 15, faulty), N20 6 V "600-1000 RPM"
 pair, 43.5 mm wheels. Wheels 125 mm outside-to-outside, 95 mm inside-to-inside
 (~110 mm pivot track).
 
@@ -38,6 +38,7 @@ mapping below.
 | test 1 | 10 junctions, Turn timeout left 512 ms mask 0 |
 | test 2 | Short run mapped & saved (1 decision); long run 24 junctions, one map resync, Turn timeout right 556 ms mask 224 |
 | test 3 | 9 junctions, Turn timeout left 512 ms mask 0 |
+| test 4 | Dec 15 build, buck removed. Robot never moved, no motor sound in video, yet the log counted 105 cm and a 621 ms U-turn, then the HC-05 lost power. Motors got no power: wiring, not code. |
 
 ## What the tests show
 
@@ -59,7 +60,9 @@ mapping below.
 * Dry run slower: follow 145 -> 135, probe/mapping 155 -> 140. Pivot torque unchanged.
 * Replay faster: base 185 -> 200, mapped straights 245 -> 255 (`maxPWM` 255).
   D3 jumper to GND still gives SAFE replay (140-165).
-* `motorSupplyMv` (default 6000 = no change): set 7400 only if VM is rewired to the 2S pack.
+* `motorSupplyMv` 8000 (after test 4): VM is the battery now. Every command is scaled
+  back to its 6 V strength (dry run, turns, probing, start kicks), so the tuned timings
+  still hold and start current stays low. MAIN line following is not scaled: 255 = full pack.
 
 ## For the next runs
 

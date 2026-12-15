@@ -106,11 +106,14 @@ bool record(int address, void *data, unsigned count, uint8_t tag, bool save) {
 bool loadRoute() {
   return record(pathAddress,&route,sizeof(route),routeTag,false) && route.length<=Route::capacity;
 }
+// True only while steer() drives MAIN line following: full battery there,
+// every other command (kicks, turns, probing, dry run) at 6 V strength.
+bool fullSupply, lastFullSupply;
 void wheel(const Motor &m, int speed, bool brake) {
   // Never hold a wheel in its stall zone: there it whines without turning.
   if (motorRunPWM && speed && abs(speed)<motorRunPWM)
     speed=abs(speed)*4>=motorRunPWM*3 ? (speed>0 ? motorRunPWM : -motorRunPWM) : 0;
-  if (supplyScale!=256) speed=int(int32_t(speed)*supplyScale>>8);
+  if (supplyScale!=256 && !fullSupply) speed=int(int32_t(speed)*supplyScale>>8);
   if (speed == 0 && brake) {
     digitalWrite(m.in1, HIGH);
     digitalWrite(m.in2, HIGH);
@@ -143,8 +146,10 @@ void drive(int left, int right, uint8_t map=wiring, bool brake=useShortBrake) {
   } else {
     softRevUntil=0;
   }
-  if (!powered || outA != lastA) wheel(motorA,outA,brake);
-  if (!powered || outB != lastB) wheel(motorB,outB,brake);
+  const bool redo=!powered || fullSupply!=lastFullSupply;
+  lastFullSupply=fullSupply;
+  if (redo || outA != lastA) wheel(motorA,outA,brake);
+  if (redo || outB != lastB) wheel(motorB,outB,brake);
   if (!powered) digitalWrite(standby,HIGH);
   lastA=outA;
   lastB=outB;
@@ -165,7 +170,9 @@ void steer(int base, int correction) {
   // Final Test 2. Keep the mean duty fixed through steering corrections.
   // Raising both wheels here was driving the robot off the tape at 135/235.
   base=min(base,ceiling-abs(correction));
+  fullSupply=replay && state==Follow;
   drive(base+correction,base-correction);
+  fullSupply=false;
 }
 uint16_t legCmNow() { return legDutyMs<=0 ? 0 : uint16_t((legDutyMs + dutyMsPerCm/2)/dutyMsPerCm); }
 void halt() {
