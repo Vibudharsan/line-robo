@@ -11,17 +11,17 @@
 // f uses PWM 245 for 85 ms then 185. u uses the dead-end stagger and pivot.
 // Each j test stops at 300 ms. It cannot check actual rotation or save a route.
 // D2 launch 245 up to 85 ms. TRIAL restarts at 190 up to 80 ms.
-// TRIAL brakes 28 ms on edge detection, then advances toward the axle
-// at 125 (128 on a full bar). At normal junctions the first 100 ms of
-// the 205 ms brake checks straight. Hold 95 ms after locking the line.
+// TRIAL brakes 50 ms on edge detection, then advances toward the axle
+// at 118 (122 on a full bar). At normal junctions the first 100 ms of
+// the 205 ms brake checks straight. Hold 140 ms after locking the line.
 // Trial 90-degree pivot starts at 220 for 70 ms, then 160 with blind
 // assist if bare floor persists, easing on incoming inner tips.
 // U-turns ease to 145 at 390 ms and 135 on tape in the capture window.
 // A late return restores 160 at 780 ms. Both centre tips must lock.
 // A dead-end return gets up to 1400 ms of rotation in TRIAL, 1200 in replay.
-// D3 open: trial 125 (128 probing). Replay 155 near mapped turns, 200 base, up to 255 on mapped straights.
-// D3 grounded: steady trial 125, SAFE replay 128-165. Initial kick still applies.
-// Wheel commands between 0 and 120 are sent as 120 or a brake (stall zone, see Settings.h).
+// D3 open: trial 118 (122 probing). Replay 155 near mapped turns, 200 base, up to 255 on mapped straights.
+// D3 grounded: steady trial 118, SAFE replay 122-165. Initial kick still applies.
+// Wheel commands between 0 and 112 are sent as 112 or a brake (stall zone, see Settings.h).
 // VM is the 2S pack directly (no buck). No voltage scaling (motorSupplyMv 6000):
 // every PWM value is a fraction of the full battery.
 // Test history and what each run taught: TESTS.md in this folder.

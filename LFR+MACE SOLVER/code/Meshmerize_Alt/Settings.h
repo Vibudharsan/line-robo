@@ -31,12 +31,14 @@ constexpr unsigned startPulseMs = 85, exitPulseMs = 80, trialExitPulseMs = 80;
 // Final Test 2. Use one rolling speed for mapping, even during steering.
 // First stop the drive on confirmed edge detection. Resume at crawl
 // duty to bring the axle under the junction, then brake again to read it.
-constexpr unsigned edgeBrakeMs = 28;
+// Test 10: brake harder on the first sight of a junction (8 V carries more momentum).
+constexpr unsigned edgeBrakeMs = 50;
 constexpr int trialExitPWM = 170;  // test 8: dry restart kick, 190 overpushed on the 8 V pack
 // Test 6 (user): map at ~400-500 RPM, i.e. ~49-50% duty on the 2S pack.
 // Turns and start kicks keep their torque: lower and the robot cannot move.
-constexpr int trialFollowPWM = 125, reducedTrialPWM = 125, mappingPWM = 128;
-constexpr int trialWheelTarget = 125; // creep on incoming tips
+// Test 10: ~15% slower again (effective drive 69 -> 62 above the 56 deadband).
+constexpr int trialFollowPWM = 118, reducedTrialPWM = 118, mappingPWM = 122;
+constexpr int trialWheelTarget = 118; // creep on incoming tips
 constexpr int learnPWM = replacement ? trialFollowPWM : 135, learnStraightPWM = replacement ? trialFollowPWM : 150;
 // Without valid leg distances, keep replay at base duty.
 constexpr int replayPWM = replacement ? 200 : 185, replayStraightPWM = replacement ? replayPWM : 245;
@@ -74,11 +76,11 @@ constexpr int minFollowPWM = replacement ? 105 : 80;    // keep both wheels movi
 // 0 and motorRunPWM is sent as motorRunPWM (from 3/4 of it) or as a short
 // brake (below that). Requests at or above motorRunPWM are unchanged.
 // Measure on the floor: lowest PWM that keeps a rolling wheel turning.
-constexpr int motorRunPWM = replacement ? 120 : 0;
+constexpr int motorRunPWM = replacement ? 112 : 0;  // test 10: 120 -> 112, robot rolls at 118+
 // Test 7: braking the inside wheel made steering on/off (flicker, zig-zag).
 // Now the inside wheel never drops below motorRunPWM: both wheels are lifted
 // instead, keeping the wheel difference (2 x correction) smooth.
-constexpr int steerLimitPWM = 45, replaySteerLimitPWM = 70; // max correction per wheel
+constexpr int steerLimitPWM = 55, replaySteerLimitPWM = 70;  // test 10: 45 -> 55 dry, recover angled exits // max correction per wheel
 // Motor rail (Dec 15, final test 4): the buck is gone, VM is the 2S pack
 // directly (7.4-8.4 V). All timings were tuned at 6 V, so every command is
 // scaled by 6000/motorSupplyMv to keep the dry run, turns, probing and
@@ -132,11 +134,12 @@ constexpr uint8_t deadEndCm = 4;
 constexpr unsigned lineRecoveryMs = replacement ? 55 : 95;                 // steer toward the last sighting first,
 constexpr unsigned lineSearchMs = replacement ? 450 : 1150;                 // then pivot that way before giving up
 constexpr unsigned quarterMinMs = replacement ? 150 : 435, backMinMs = replacement ? 350 : 895, turnTimeoutMs = 4500;
-constexpr unsigned quarterMaxMs = replacement ? 460 : 1050, backMaxMs = replacement ? 960 : 2100;
+// Test 10: quarter turns now take 325-450 ms at pivot 160; 460 caused random timeouts.
+constexpr unsigned quarterMaxMs = replacement ? 560 : 1050, backMaxMs = replacement ? 960 : 2100;
 // Loaded 90-deg and 180-deg pivots need ample torque and time headroom on the track.
 // Test 9: the 300 ms assist kick (220) landed just before the line on 8 V and
 // threw the turn past it. Now only a genuinely stuck turn (620 ms) gets it.
-constexpr unsigned blankSweepMs = 620, quarterAssistMs = 620;
+constexpr unsigned blankSweepMs = 650, quarterAssistMs = 650;
 constexpr unsigned quarterGraceMs = replacement ? 180 : 0;
 // Test 2 stopped at 556 ms with 128 -> 224 arriving on the correct
 // flank. Only a visible incoming stripe may extend the trial window.
@@ -170,7 +173,7 @@ constexpr unsigned pivotBrakeMs = 95; // replay, before and after the spin
 // as rotation or forward motion. Dead ends have only one outgoing line.
 // A normal trial junction spends the first 100 ms of the 205 ms brake
 // sampling the exit at rest. At a dead end the entire brake precedes spin.
-constexpr unsigned junctionPauseMs = 100, trialBeforeMs = 205, trialAfterMs = 95;
+constexpr unsigned junctionPauseMs = 100, trialBeforeMs = 205, trialAfterMs = 140; // test 10: let the spin settle before driving off
 static_assert(junctionPauseMs < trialBeforeMs, "Leave a brake interval before rotation");
 constexpr unsigned trialDeadEndMaxMs = replacement ? 1400 : deadEndTurnMaxMs;
 static_assert(trialDeadEndMaxMs >= deadEndTurnMaxMs && trialDeadEndMaxMs < turnTimeoutMs,
