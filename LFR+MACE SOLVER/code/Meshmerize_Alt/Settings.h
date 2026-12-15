@@ -66,7 +66,9 @@ constexpr int minContrast = 25;                         // minimum white/black A
 constexpr uint8_t lineOn = 145, lineOff = 120;          // black floor = 0, white line = 255
 // Test 7: 8 V battery makes each PWM step ~1/3 stronger than the 6 V tuning. Dry gains -20%.
 // Test 9: damping raised toward the reference bot's D:P balance (~1:1).
-constexpr int proportionalPWM = replacement ? 66 : 95, derivativePWMms = replacement ? 2600 : 560;          // dry run
+// Test 13 video: +-30 deg heading swings ~1-2 Hz on straights. Every maze turn is a
+// pivot, so following only has to hold straight lines: gentle P, strong D.
+constexpr int proportionalPWM = replacement ? 46 : 95, derivativePWMms = replacement ? 2600 : 560;          // dry run
 constexpr int replayProportionalPWM = replacement ? 90 : 95, replayDerivativePWMms = replacement ? 2650 : 560; // replay: tune separately
 constexpr uint8_t valueFloor = 20;                      // ignore faint reflections in the line position
 constexpr uint8_t straightMissTicks = 3;                // a spike and its rebound both read unsteady
@@ -80,7 +82,9 @@ constexpr int motorRunPWM = replacement ? 112 : 0;  // test 10: 120 -> 112, robo
 // Test 7: braking the inside wheel made steering on/off (flicker, zig-zag).
 // Now the inside wheel never drops below motorRunPWM: both wheels are lifted
 // instead, keeping the wheel difference (2 x correction) smooth.
-constexpr int steerLimitPWM = 55, replaySteerLimitPWM = 70;  // test 10: 45 -> 55 dry, recover angled exits // max correction per wheel
+// Test 13: 55 -> 35 dry. Each correction also lifts forward speed (inside wheel held
+// at motorRunPWM), so a big limit made the robot surge while swinging.
+constexpr int steerLimitPWM = 35, replaySteerLimitPWM = 70; // max correction per wheel
 // Motor rail (Dec 15, final test 4): the buck is gone, VM is the 2S pack
 // directly (7.4-8.4 V). All timings were tuned at 6 V, so every command is
 // scaled by 6000/motorSupplyMv to keep the dry run, turns, probing and
@@ -132,7 +136,7 @@ static_assert(trialFollowPWM+sweepPWM<=maxPWM && probePWM-sweepPWM>=minFollowPWM
 // return line before it reaches the junction on a short spur.
 constexpr uint8_t deadEndCm = 4;
 constexpr unsigned lineRecoveryMs = replacement ? 55 : 95;                 // steer toward the last sighting first,
-constexpr unsigned lineSearchMs = replacement ? 450 : 1150;                 // then pivot that way before giving up
+constexpr unsigned lineSearchMs = replacement ? 700 : 1150; // test 13: slower search (recenterPWM), more time                 // then pivot that way before giving up
 constexpr unsigned quarterMinMs = replacement ? 150 : 435, backMinMs = replacement ? 350 : 895, turnTimeoutMs = 4500;
 // Test 10: quarter turns now take 325-450 ms at pivot 160; 460 caused random timeouts.
 constexpr unsigned quarterMaxMs = replacement ? 560 : 1050, backMaxMs = replacement ? 960 : 2100;

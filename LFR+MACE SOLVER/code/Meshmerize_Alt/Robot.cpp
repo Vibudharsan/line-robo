@@ -1600,11 +1600,13 @@ void tick(uint32_t now, uint32_t elapsed) {
         int steer=previousError>0 ? bias : -bias;
         drive(probePWM+steer,probePWM-steer);
       } else if (blank<lineRecoveryMs+lineSearchMs) {
-        int sp=previousError>0 ? pivotPWM : -pivotPWM;
+        // Test 13: search slowly in the dry run so a thin line is not swept past.
+        const int look=replay ? pivotPWM : recenterPWM;
+        int sp=previousError>0 ? look : -look;
         drive(sp,-sp);
-      } else if (blank<lineRecoveryMs+lineSearchMs+350) {
+      } else if (blank<lineRecoveryMs+lineSearchMs+(replacement ? 550 : 350)) {
         // One bounded sweep back in case the first search overshot the tape.
-        const int searchPWM=replacement ? pivotPWM : probePWM;
+        const int searchPWM=replacement ? (replay ? pivotPWM : recenterPWM) : probePWM;
         const int sp=previousError>0 ? -searchPWM : searchPWM;
         drive(sp,-sp);
       } else fail(LostSide);
