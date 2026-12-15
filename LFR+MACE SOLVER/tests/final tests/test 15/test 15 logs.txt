@@ -1,0 +1,34 @@
+Start blocked: no centre sensor on line
+Line L->R 11111111 error 0 CHECK alignment
+Start blocked: no centre sensor on line
+Line L->R 11111111 error 0 CHECK alignment
+3s recal, 5s erase
+Start blocked: no centre sensor on line
+Line L->R 00001110 error 48 CHECK alignment
+Calibration saved
+[TX 0xFFE1] t
+Telemetry ON
+G cm=182
+Mapped route
+MAIN: saved route, decisions=0
+Dry attempt ms: 5622
+Plan G175#22794
+Untouched RAM bytes: 216
+[TX 0xFFE1] m
+Lift wheels. a/b/f 185 150ms. x/D2 stop
+[TX 0xFFE1] f
+Tops forward? y save/f redo/x
+[TX 0xFFE1] f
+Tops forward? y save/f redo/x
+[TX 0xFFE1] a
+Top to sensors = fwd
+1 L+ 2 L- 3 R+ 4 R-. b/f/x
+[TX 0xFFE1] b
+Top to sensors = fwd
+1 L+ 2 L- 3 R+ 4 R-. b/f/x
+Setup cancelled
+Cleared. Tap white then black
+Calibration saved
+Run: dry from START [ALT-1000]
+Stopped by button
+(user: bot not moving the same motor screeming issue again)
