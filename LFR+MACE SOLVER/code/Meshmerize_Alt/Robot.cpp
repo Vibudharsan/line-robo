@@ -1653,7 +1653,10 @@ void tick(uint32_t now, uint32_t elapsed) {
   if (replacement && (relaunching ? age<(replay ? exitPulseMs : trialExitPulseMs) : now-startedAt<startPulseMs) &&
       startLine(r.mask) && abs(r.error)<=22) {
     const int kick = relaunching ? (replay ? startPWM : trialExitPWM) : forwardStartPWM;
-    drive(kick,kick);
+    // Test 9: a blind straight kick carried any leftover turn angle off the
+    // line. The dry-run restart kick now steers.
+    if (relaunching && !replay) steer(kick,correction);
+    else drive(kick,kick);
   } else if (now-startedAt<launchStraightMs && startLine(r.mask)) drive(launchPWM,launchPWM);
   else {
     // After a pivot, hold the inside wheel for a short correction if

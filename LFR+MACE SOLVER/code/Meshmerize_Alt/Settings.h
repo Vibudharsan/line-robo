@@ -41,7 +41,7 @@ constexpr int learnPWM = replacement ? trialFollowPWM : 135, learnStraightPWM = 
 // Without valid leg distances, keep replay at base duty.
 constexpr int replayPWM = replacement ? 200 : 185, replayStraightPWM = replacement ? replayPWM : 245;
 // Test 7: 195 was tuned at 6 V; on the 8 V pack turns overshoot. Short kicks keep 220-235.
-constexpr int probePWM = replacement ? mappingPWM : 130, pivotPWM = replacement ? 175 : 170;
+constexpr int probePWM = replacement ? mappingPWM : 130, pivotPWM = replacement ? 160 : 170; // test 9: 175 -> 160
 constexpr int parkPWM = replacement ? mappingPWM : 160, maxPWM = 255;
 static_assert(benchPWM <= maxPWM && forwardStartPWM <= maxPWM && maxPWM <= 255, "Invalid drive range");
 
@@ -63,7 +63,8 @@ constexpr bool useShortBrake = true;                    // TB6612 active brake (
 constexpr int minContrast = 25;                         // minimum white/black ADC span per sensor
 constexpr uint8_t lineOn = 145, lineOff = 120;          // black floor = 0, white line = 255
 // Test 7: 8 V battery makes each PWM step ~1/3 stronger than the 6 V tuning. Dry gains -20%.
-constexpr int proportionalPWM = replacement ? 66 : 95, derivativePWMms = replacement ? 1900 : 560;          // dry run
+// Test 9: damping raised toward the reference bot's D:P balance (~1:1).
+constexpr int proportionalPWM = replacement ? 66 : 95, derivativePWMms = replacement ? 2600 : 560;          // dry run
 constexpr int replayProportionalPWM = replacement ? 90 : 95, replayDerivativePWMms = replacement ? 2650 : 560; // replay: tune separately
 constexpr uint8_t valueFloor = 20;                      // ignore faint reflections in the line position
 constexpr uint8_t straightMissTicks = 3;                // a spike and its rebound both read unsteady
@@ -133,7 +134,9 @@ constexpr unsigned lineSearchMs = replacement ? 450 : 1150;                 // t
 constexpr unsigned quarterMinMs = replacement ? 150 : 435, backMinMs = replacement ? 350 : 895, turnTimeoutMs = 4500;
 constexpr unsigned quarterMaxMs = replacement ? 460 : 1050, backMaxMs = replacement ? 960 : 2100;
 // Loaded 90-deg and 180-deg pivots need ample torque and time headroom on the track.
-constexpr unsigned blankSweepMs = 620, quarterAssistMs = 300;
+// Test 9: the 300 ms assist kick (220) landed just before the line on 8 V and
+// threw the turn past it. Now only a genuinely stuck turn (620 ms) gets it.
+constexpr unsigned blankSweepMs = 620, quarterAssistMs = 620;
 constexpr unsigned quarterGraceMs = replacement ? 180 : 0;
 // Test 2 stopped at 556 ms with 128 -> 224 arriving on the correct
 // flank. Only a visible incoming stripe may extend the trial window.
@@ -147,7 +150,7 @@ constexpr unsigned deadEndTurnMaxMs = replacement ? 1200 : backMaxMs;
 // for a slow or heavily loaded pivot, keeping the same hard timeout.
 constexpr unsigned staggerMs = 40, deadEndKickMs = 165, backEaseMs = 390;
 constexpr unsigned backRestoreMs = 780;
-constexpr int backEasePWM = 160;
+constexpr int backEasePWM = 145;  // test 9: must stay below pivotPWM
 constexpr unsigned cornerRecoveryMs = 200;
 static_assert(!replacement || (blankSweepMs>=quarterMaxMs &&
               blankSweepMs<=quarterMaxMs+quarterGraceMs &&
